@@ -6651,7 +6651,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.46",
+      version: "v6.46.1",
       anonymousId: anonymousId(),
       selection: selection(),
     });
@@ -6863,6 +6863,35 @@ function render() {
   addCalculationError(lbl.overload, ir);
   if (i2Dip && i2Dip.choice === "AUTO") addCalculationError(lbl.short, autoI2);
   if (i3Dip && i3Dip.choice === "AUTO") addCalculationError(lbl.instant, autoI3);
+  const isEkipDip = s.brand === "ABB" && r.physicalDipThresholds;
+  const validateDipThreshold = (dip, base, label) => {
+    if (!dip || dip.choice === "OFF") return null;
+    if (!isN(dip.factor) || !isN(base) || !Number.isFinite(dip.factor * base) || dip.factor <= 0 || base <= 0) {
+      st.documentationIssues.push(`FEJL: Aktiv ${label} kan ikke beregnes.`);
+      return null;
+    }
+    return dip.factor * base;
+  };
+  if (isEkipDip) {
+    const i2Amp = validateDipThreshold(i2Dip, shortBaseValue, "I2");
+    const i3Amp = validateDipThreshold(i3Dip, inA, "I3");
+    const i1Amp = overloadOk && isN(ir.value) && Number.isFinite(ir.value) ? ir.value : null;
+    const lsRules = ["Ekip Dip LSI", "Ekip Dip LSIG"].includes(r.name);
+    const xt24Rules = lsRules && ["XT2", "XT4"].includes(f.frame);
+    const lEqualsSRules = (lsRules && ["XT2", "XT4", "XT5", "XT6"].includes(f.frame)) || (["XT2", "XT4", "XT5", "XT6"].includes(f.frame) && r.name === "Ekip Dip LS/I");
+    const lEqualsIRules = xt24Rules || (["XT2", "XT4", "XT5", "XT6"].includes(f.frame) && r.name === "Ekip Dip LS/I");
+    const equal = (a, b) => a !== null && b !== null && Math.abs(a - b) <= 0.000001;
+    const issues = [];
+    if (lEqualsSRules && equal(i1Amp, i2Amp)) issues.push("I1 = I2");
+    if (lEqualsIRules && equal(i1Amp, i3Amp)) issues.push("I1 = I3");
+    if (lsRules && i2Amp !== null && i3Amp !== null && i2Amp >= i3Amp - 0.000001) issues.push("I2 ≥ I3");
+    for (const issue of issues) {
+      const message = `FEJL: ABB parameterinkonsistens: ${issue}.`;
+      st.documentationIssues.push(message);
+      out.push(message);
+      rows.push(`<tr><td>Kontrol</td><td>ABB parameterinkonsistens</td><td class="statusError">${message}</td></tr>`);
+    }
+  }
   if (noActiveShortProtection)
     st.documentationIssues.push("Ingen aktiv kortslutningsbeskyttelse: I2 og I3 er OFF eller inaktive.");
   $("shortProtectionWarning").classList.toggle("hidden", !noActiveShortProtection);

@@ -53,6 +53,11 @@
     <!--
       Versionshistorik
 
+      v6.46.1
+      2026-12-03
+      - Sikkerhedsrettelse: ABB Ekip Dip parameterinkonsistenser og ugyldige aktive indstillinger spærrer Kopiér.
+      - app.js cache-busting opdateret til v6.46.1.
+
       v6.46
       2026-12-03
       - ABB Ekip Dip-grafikken bruger nu den samme resolved I2/I3-faktor ved AUTO og manuelt valg som tabel og dokumentation
@@ -321,15 +326,15 @@
         font: 700 12px Arial;
       "
     >
-      LIVEVERSION v6.46
+      LIVEVERSION v6.46.1
     </div>
     <main class="app">
       <aside class="panel left">
         <h1>Breaker<span>Settings</span></h1>
         <p class="subtitle">
-          v6.46 - Korrigeret ABB DIP-grafik
+          v6.46.1 - ABB sikkerhedsrettelse
         </p>
-        <div class="testBanner">LIVEVERSION v6.46</div>
+        <div class="testBanner">LIVEVERSION v6.46.1</div>
         <label>Fabrikat</label
         ><select id="brand"></select
         ><label>Serie</label
@@ -468,7 +473,7 @@
         <!-- ABB DIP graphic temporarily disabled: physical switch positions are not fully verified. Numeric settings remain available. -->
       </aside>
     </main>
-    <script src="app.js?v=6.46"></script>
+    <script src="app.js?v=6.46.1"></script>
     <div
       style="
         position: fixed;
@@ -484,7 +489,7 @@
         box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
       "
     >
-      LIVEVERSION v6.46
+      LIVEVERSION v6.46.1
     </div>
   </body>
 </html>
