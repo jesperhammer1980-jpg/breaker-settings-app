@@ -67,6 +67,7 @@
         </article>
         <article class="guide-section">
           <h2>ABB Tmax XT: Ekip Dip</h2>
+          <p>TEST v6.48 sammenligner aktive I2/I3 i ampere og kræver I2 &lt; I3 for LSI/LSIG. For XT2/XT4 kontrolleres også I1 = I2 og I1 = I3; på XT5/XT6 kontrolleres I1 = I2. For LS/I på XT2–XT6 kontrolleres I1 = I2 eller I1 = I3 for den aktive funktion. OFF indgår ikke. Ugyldige aktive værdier spærrer Kopiér.</p>
           <p>Fra TEST v6.47 er den tidligere switchgrafik fjernet. Kontaktpositioner skal kontrolleres mod ABBs originaldiagram; den fysiske mapping er endnu ikke fuldt verificeret.</p>
           <p>Ekip Dip LS/I, LSI, LIG og LSIG er separate relætyper. Appen blander ikke længere deres DIP-indstillinger. ABB SACE Tmax XT IEC, 1SDC210100D0206, 08/2024, side 3/25 dokumenterer LS/I med I1 = 0,4...1,0 &times; In i 0,04-trin og LSI/LSIG med 0,02-trin på XT2-XT6; XT7 bruger den særskilte ABB-liste.</p>
           <p>For LS/I, LSI og LSIG er I2 en fysisk DIP-værdi ganget med In, ikke med den valgte I1. LIG har ikke selektiv kortslutningsbeskyttelse i denne tabel og viser derfor ikke I2 eller t2. I1, I2 og I3 i resultatet er de fysiske relæindstillinger.</p>

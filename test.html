@@ -53,6 +53,11 @@
     <!--
       Versionshistorik
 
+      v6.48
+      2026-12-03
+      - ABB Ekip Dip parameterinkonsistenser kontrolleres struktureret i ampere; ugyldige aktive indstillinger spærrer Kopiér
+      - app-test.js cache-busting opdateret til v6.48
+
       v6.47
       2026-12-03
       - Misvisende DIP-grafik erstattet med beregnede tekstindstillinger og links til ABBs manualer; fuld fysisk switchmapping afventer verifikation
@@ -326,13 +331,13 @@
         font: 700 12px Arial;
       "
     >
-      TEST v6.47
+      TEST v6.48
     </div>
     <main class="app">
       <aside class="panel left">
         <h1>Breaker<span>Settings</span></h1>
         <p class="subtitle">
-          TEST v6.47 - ABB DIP-vejledning
+          TEST v6.48 - ABB parameterkontrol
         </p>
         <div class="testBanner">TESTSIDE - live er ikke overskrevet</div>
         <label>Fabrikat</label
@@ -473,7 +478,7 @@
         <section id="dipSwitchGuide" class="hidden" aria-live="polite"></section>
       </aside>
     </main>
-    <script src="app-test.js?v=6.47"></script>
+    <script src="app-test.js?v=6.48"></script>
     <div
       style="
         position: fixed;
@@ -489,7 +494,7 @@
         box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
       "
     >
-      TEST v6.47 - live ikke opdateret
+      TEST v6.48 - live ikke opdateret
     </div>
   </body>
 </html>

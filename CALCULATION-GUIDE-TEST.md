@@ -42,6 +42,8 @@ bestFineIr gælder kun relæer med dokumenteret elektronisk finjustering. Den la
 
 ## ABB Tmax XT Ekip Dip
 
+TEST v6.48 kræver aktiv I2 < I3 for LSI/LSIG. XT2/XT4 kontrolleres desuden for I1 = I2 og I1 = I3; XT5/XT6 for I1 = I2. For LS/I på XT2–XT6 kontrolleres I1 = I2/I3 for den aktive funktion. OFF indgår ikke; ugyldige aktive værdier spærrer Kopiér. Kilde: ABB 1SDH000721R0510, 1SDH002011A1516, 1SDH002012A1506 og LS/I installationsdiagrammer.
+
 TEST v6.47 viser ikke længere switchgrafik. Fysiske positioner skal kontrolleres i ABBs originaldiagram, da den fulde mapping endnu ikke er verificeret.
 
 ABB SACE Tmax XT IEC, dokument `1SDC210100D0206`, revision 08/2024, side 3/23 og 3/25, opdeler Ekip Dip i separate fysiske relætyper. TEST-data modellerer derfor `Ekip Dip LS/I`, `Ekip Dip LSI`, `Ekip Dip LIG` og `Ekip Dip LSIG` hver for sig.
