@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BreakerSettings versionshistorik</title>
+    <title>BreakerSettings LIVE versionshistorik</title>
     <link rel="stylesheet" href="style.css" />
     <style>
       body {
@@ -88,6 +88,28 @@
 
       <section class="history-list" aria-label="Versionshistorik">
         <article class="history-entry">
+          <h2>v6.46</h2>
+          <time datetime="2026-12-03">2026-12-03</time>
+          <ul>
+            <li>AUTO og manuelt I2/I3 bruger nu samme resolved faktor i resultat, dokumentation og ABB DIP-grafik.</li>
+            <li>LSIG I4-switchbanken for XT2-XT4 er korrigeret til ABBs additive 0,20 + 0,25 + 0,55 × In, inklusive alle dokumenterede kombinationer og OFF.</li>
+            <li>t1/t2/t4 og S/I vises som dokumenterede tekstværdier, når ABB ikke dokumenterer den konkrete mekaniske kontaktretning.</li>
+            <li>app.js cache-busting opdateret til v6.46.</li>
+          </ul>
+        </article>
+
+        <article class="history-entry">
+          <h2>v6.45</h2>
+          <time datetime="2026-12-03">2026-12-03</time>
+          <ul>
+            <li>MicroLogic 5/6/7 bruger nu den direkte dokumenterede Ir-drejeknap, når den rammer samme værdi som keypad; keypad-finjustering i 1 A-trin vises kun, når den er nødvendig.</li>
+            <li>ABB Ekip Dip har fået en fysisk DIP-vejledning under dokumentationsresultatet for kildeverificerede layouts: LS/I på XT2-XT6 samt LSI/LSIG på XT2-XT4.</li>
+            <li>Ikke-verificerede Ekip Dip-varianter viser fortsat deres tekstindstillinger, men markeres tydeligt som uden verificeret DIP-switch-layout.</li>
+            <li>app.js cache-busting opdateret til v6.45.</li>
+          </ul>
+        </article>
+
+        <article class="history-entry">
           <h2>v6.44</h2>
           <time datetime="2026-11-26">2026-11-26</time>
           <ul>
@@ -157,7 +179,7 @@
           <h2>v6.38</h2>
           <time datetime="2026-11-13">2026-11-13</time>
           <ul>
-            <li>Beregningsvejledning tilføjet direkte fra LIVE-appen samt som teknisk Markdown-reference i projektet.</li>
+            <li>Beregningsvejledning tilføjet direkte fra TEST-appen samt som teknisk Markdown-reference i projektet.</li>
             <li>Ønsket indstillingsstrøm og INC initialiseres nu til relæets faktiske In ved første render og ved et reelt In-skift.</li>
             <li>Manuelle værdier bevares ved genberegning, Ik-ændringer, polskift og andre valg uden ændring af In.</li>
             <li>app.js cache-busting opdateret til v6.38.</li>
@@ -191,7 +213,7 @@
           <h2>v6.35</h2>
           <time datetime="2026-09-22">2026-09-22</time>
           <ul>
-            <li>ABB-beskyttelsesfunktioner vises nu konsekvent som I1, t1, I2, t2 og I3 i LIVE.</li>
+            <li>ABB-beskyttelsesfunktioner vises nu konsekvent som I1, t1, I2, t2 og I3 i TEST.</li>
             <li>ABB I2-beregninger refererer nu til I1 i indstillingstabellen, dokumentationsoutputtet og Kopiér-funktionen.</li>
             <li>Funktioner uden producentdata vises fortsat ikke, og beregnings- og beskyttelseslogikken er uændret.</li>
             <li>Schneider- og Siemens-benævnelser er uændrede.</li>
@@ -236,7 +258,7 @@
           <h2>v6.31</h2>
           <time datetime="2026-08-06">2026-08-06</time>
           <ul>
-            <li>Isd/S standardvalg er rettet tilbage til beregnet værdi efter Ik min × 0,8 i LIVE.</li>
+            <li>Isd/S standardvalg er rettet tilbage til beregnet værdi efter Ik min × 0,8 i TEST.</li>
             <li>Isd/S bruger igen den eksisterende korttidsberegningslogik i stedet for minimum.</li>
             <li>tr og tsd forudvælger fortsat laveste dokumenterede trin og bevarer gyldige manuelle valg.</li>
             <li>app.js cache-busting opdateret til v6.31.</li>
@@ -247,7 +269,7 @@
           <h2>v6.30</h2>
           <time datetime="2026-08-06">2026-08-06</time>
           <ul>
-            <li>tr, Isd/S og tsd forudvælger laveste dokumenterede gyldige producenttrin i LIVE.</li>
+            <li>tr, Isd/S og tsd forudvælger laveste dokumenterede gyldige producenttrin i TEST.</li>
             <li>Manuelle tr, Isd/S og tsd valg bevares ved genberegning og nulstilles kun ved ugyldig ny kombination.</li>
             <li>Dokumentationsoutput viser det faktisk valgte tids-/korttidstrin.</li>
             <li>app.js cache-busting opdateret til v6.30.</li>
@@ -268,7 +290,7 @@
           <h2>v6.28</h2>
           <time datetime="2026-08-06">2026-08-06</time>
           <ul>
-            <li>ABB TMD/TMA L- og I-indstillinger viser producentens MIN/MED/MAX-betjeningsnavne i LIVE.</li>
+            <li>ABB TMD/TMA L- og I-indstillinger viser producentens MIN/MED/MAX-betjeningsnavne i TEST.</li>
             <li>TMA I-trin vises datadrevet pr. frame/rating efter ABB-tabellen uden at ændre beregningslogikken.</li>
             <li>app.js cache-busting opdateret til v6.28.</li>
           </ul>
@@ -281,7 +303,7 @@
             <li>Datadrevet tsd tilføjet for relæer med dokumenterede producenttrin eller -intervaller hos Schneider, ABB og Siemens.</li>
             <li>Justerbar tsd vises som brugerens valg blandt dokumenterede muligheder; faste/ikke-dokumenterede tsd-værdier skjules efter producentdata.</li>
             <li>tsd vises i indstillingstabellen og dokumentationsoutputtet uden at vælge en vilkårlig standard.</li>
-            <li>Separat history.html oprettet med fuld LIVE-versionshistorik og link tilbage til BreakerSettings.</li>
+            <li>Separat history.html oprettet med fuld TEST-versionshistorik og link tilbage til BreakerSettings.</li>
             <li>app.js cache-busting opdateret til v6.27.</li>
           </ul>
         </article>
@@ -355,7 +377,7 @@
           <h2>v6.20</h2>
           <time datetime="2026-06-22">2026-06-22</time>
           <ul>
-            <li>Anonym brugsstatistik tilføjet i LIVE via /api/stats.</li>
+            <li>Anonym brugsstatistik tilføjet i TEST via /api/stats.</li>
             <li>Skjult statistikside tilføjet på /admin-stats.</li>
             <li>Besøg, anonymt brugerestimat, beregninger, dokumentationskopieringer og mest brugte tekniske valg registreres uden persondata.</li>
             <li>app.js cache-busting opdateret til v6.20.</li>
@@ -366,7 +388,7 @@
           <h2>v6.19</h2>
           <time datetime="2026-06-22">2026-06-22</time>
           <ul>
-            <li>Siemens 3WA tilføjet som luftafbryder/ACB-serie i LIVE.</li>
+            <li>Siemens 3WA tilføjet som luftafbryder/ACB-serie i TEST.</li>
             <li>3WA11, 3WA12 og 3WA13 frames, Icu/Ics-klasser og option-plug In-værdier indlæst fra officiel Siemens 3WA1 equipment manual.</li>
             <li>ETU300 LSI/LSIG og ETU600 LSI/LSIG/LSIG Hi-Z Ir, tr, Isd og Ii rotary-switch settings verificeret mod Siemens-manualen.</li>
             <li>3WA backup-/cascadingdata ikke indlæst, da ingen producentverificeret 415V backup-/cascadingtabel er fundet i de gennemgåede 3WA-kilder.</li>
@@ -379,7 +401,7 @@
           <time datetime="2026-06-16">2026-06-16</time>
           <ul>
             <li>Indstillingsstrøm-regel rettet så appen aldrig foreslår en værdi over ønsket strøm.</li>
-            <li>Fejlstrømsbeskyttelse tilføjet i LIVE for dokumenterede Schneider, ABB og Siemens kombinationer.</li>
+            <li>Fejlstrømsbeskyttelse tilføjet i TEST for dokumenterede Schneider, ABB og Siemens kombinationer.</li>
             <li>Backup-/cascading ingen-data tekst rettet til aftalt formulering.</li>
             <li>app.js cache-busting opdateret til v6.18.</li>
           </ul>
@@ -440,7 +462,7 @@
             <li>Schneider NSXm TM-D/TM-G Ir-range, tr og faste Ii-værdier synkroniseret med officiel Schneider-kilde.</li>
             <li>Schneider NSXm 20A markeret "Ikke dokumenteret af producent", da den ikke fremgår af den officielle NSXm TM-D-tabel.</li>
             <li>Schneider NSX Selectivity Enhanced by Cascading status flyttet fra åben status til kildeafklaring.</li>
-            <li>Konsistenskontrol for ETU76B mellem auditstatus, app.js og LIVE-visning.</li>
+            <li>Konsistenskontrol for ETU76B mellem auditstatus, app.js og TEST-visning.</li>
           </ul>
         </article>
 
