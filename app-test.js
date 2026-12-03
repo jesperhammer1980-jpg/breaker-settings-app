@@ -3274,39 +3274,11 @@ function documentationMissingForCurrentSelection() {
   return missing;
 }
 
-function renderDipSwitchGuide({ s, f, r }) {
+function renderDipSwitchGuide() {
   const el = document.getElementById("dipSwitchGuide");
   if (!el) return;
-  const active = s.brand === "ABB" && r && r.physicalDipThresholds;
-  el.classList.toggle("hidden", !active);
   el.replaceChildren();
-  if (!active) return;
-
-  const heading = document.createElement("h3");
-  heading.textContent = `ABB ${r.name} – fysisk indstilling`;
-  const frame = document.createElement("p");
-  frame.textContent = `Frame: ${f.frame}`;
-  const notice = document.createElement("p");
-  notice.className = "dipStatus";
-  notice.textContent =
-    "Fysiske switch-positioner er ikke fuldt verificeret. Kontrollér alle indstillinger mod ABBs diagram for den konkrete relævariant.";
-  const summary = document.createElement("pre");
-  summary.className = "dipSummary";
-  summary.textContent = document.getElementById("output").textContent
-    .split("\n")
-    .filter((line) => /^(I1|t1|S\/I DIP-switch|I2|t2|I3|G|I4|t4):/.test(line))
-    .join("\n");
-  const exact = ["XT2", "XT4"].includes(f.frame) && /Ekip Dip LSI|Ekip Dip LSIG/.test(r.name);
-  const link = document.createElement("a");
-  link.href = exact
-    ? "https://library.e.abb.com/public/10de90d3f23f480e9047a6f477d88ed0/1SDH000721R0510.pdf"
-    : "https://library.e.abb.com/public/946efedf6071472681c39488ef6b2f12/1SDC210100D0206_Tmax%20XT_IEC_EN_08_2024.pdf";
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = exact
-    ? "ABB 1SDH000721R0510: Ekip Dip LSI/LSIG, diagram 3–8"
-    : "Åbn ABBs producentdokumentation";
-  el.append(heading, frame, notice, summary, link);
+  el.classList.add("hidden");
 }
 function renderDocumentationStatus() {
   const warning = document.getElementById("documentationWarning"),
@@ -6548,7 +6520,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.48-test",
+      version: "v6.49-test",
       anonymousId: anonymousId(),
       selection: selection(),
     });
