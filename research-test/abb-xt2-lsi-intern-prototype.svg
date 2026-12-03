@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">INTERN PROTOTYPE - IKKE EN INDSTILLINGSANVISNING</title>
+  <desc id="desc">Statisk undersogelse af XT2 Ekip Dip LSI. Neutral og tidskontakter er ikke udfyldt, da den fulde mapping ikke er verificeret.</desc>
+  <rect width="1200" height="300" fill="#0b1722"/>
+  <text x="24" y="32" fill="#ffb36b" font-family="Arial" font-size="20" font-weight="bold">INTERN PROTOTYPE - IKKE EN INDSTILLINGSANVISNING</text>
+  <text x="24" y="58" fill="#c7d8e2" font-family="Arial" font-size="15">XT2 LSI - sammensat illustration af ABBs separate eksempler; ukendte kontakter vises uden stilling</text>
+  <rect x="22" y="80" width="1156" height="166" fill="#d5dcdb" stroke="#80a4a0" stroke-width="3"/>
+  <g font-family="Arial" fill="#132823" font-weight="bold" font-size="16">
+    <text x="33" y="104">N</text><text x="153" y="104">L / I1 = In x (0.4 + Σ)</text><text x="476" y="104">S / I2 = In x Σ</text><text x="815" y="104">I / I3 = In x Σ</text><text x="1050" y="104">Ekip Dip LSI</text>
+  </g>
+  <g stroke="#415851" stroke-width="2"><path d="M145 80v166 M467 80v166 M807 80v166 M1038 80v166"/></g>
+  <g font-family="Arial" font-size="13" text-anchor="middle" fill="#172e28">
+    <text x="62" y="130">ON</text><text x="112" y="130">100%</text>
+    <text x="175" y="130">0.02</text><text x="212" y="130">0.04</text><text x="249" y="130">0.08</text><text x="286" y="130">0.16</text><text x="323" y="130">0.32</text><text x="389" y="130">t1</text>
+    <text x="493" y="130">1</text><text x="530" y="130">1.5</text><text x="567" y="130">2</text><text x="604" y="130">5.5</text><text x="674" y="130">t2</text><text x="755" y="130">I²t</text>
+    <text x="833" y="130">1</text><text x="870" y="130">1.5</text><text x="907" y="130">2</text><text x="944" y="130">5.5</text>
+  </g>
+  <g fill="#f2f5f3" stroke="#1c3930" stroke-width="2">
+    <rect x="52" y="140" width="20" height="64"/><rect x="102" y="140" width="20" height="64"/>
+    <rect x="165" y="140" width="20" height="64"/><rect x="202" y="140" width="20" height="64"/><rect x="239" y="140" width="20" height="64"/><rect x="276" y="140" width="20" height="64"/><rect x="313" y="140" width="20" height="64"/>
+    <rect x="364" y="140" width="20" height="64"/><rect x="394" y="140" width="20" height="64"/>
+    <rect x="483" y="140" width="20" height="64"/><rect x="520" y="140" width="20" height="64"/><rect x="557" y="140" width="20" height="64"/><rect x="594" y="140" width="20" height="64"/>
+    <rect x="650" y="140" width="20" height="64"/><rect x="680" y="140" width="20" height="64"/><rect x="745" y="140" width="20" height="64"/>
+    <rect x="823" y="140" width="20" height="64"/><rect x="860" y="140" width="20" height="64"/><rect x="897" y="140" width="20" height="64"/><rect x="934" y="140" width="20" height="64"/>
+  </g>
+  <g fill="#2a6a4e">
+    <rect x="167" y="178" width="16" height="24"/><rect x="204" y="178" width="16" height="24"/><rect x="241" y="142" width="16" height="24"/><rect x="278" y="178" width="16" height="24"/><rect x="315" y="142" width="16" height="24"/>
+    <rect x="485" y="142" width="16" height="24"/><rect x="522" y="178" width="16" height="24"/><rect x="559" y="142" width="16" height="24"/><rect x="596" y="178" width="16" height="24"/>
+    <rect x="825" y="178" width="16" height="24"/><rect x="862" y="142" width="16" height="24"/><rect x="899" y="178" width="16" height="24"/><rect x="936" y="142" width="16" height="24"/>
+  </g>
+  <text x="24" y="278" fill="#ffb36b" font-family="Arial" font-size="15">Tom kontakt = UKENDT. Ingen neutral- eller tidsindstilling er valgt i denne prototype.</text>
+</svg>
