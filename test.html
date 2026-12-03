@@ -20,7 +20,6 @@
       .dipSwitch b { color: #708896; font-size: 9px; border-top: 1px solid #344d5e; }
       .dipSwitch.on { border-color: #3ce17d; background: #12392a; }
       .dipSwitch.on b { color: #55e88e; }
-      .dipSelectorValue { border: 1px solid #4d6678; color: #d7e8f2; padding: 7px; font-size: 13px; text-align: center; }
       @media (max-width: 640px) { .dipGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     </style>
   </head>
@@ -53,6 +52,13 @@
     >
     <!--
       Versionshistorik
+
+      v6.46
+      2026-12-03
+      - ABB Ekip Dip-grafikken bruger nu den samme resolved I2/I3-faktor ved AUTO og manuelt valg som tabel og dokumentation
+      - XT2-XT4 LSIG I4-bank rettet til ABBs dokumenterede additive værdier 0,20 + 0,25 + 0,55 x In; alle gyldige I4-kombinationer er regressionstestet
+      - t1/t2/t4 og S/I vises kun som dokumenterede tekstværdier, når den konkrete kontaktretning ikke er verificeret
+      - app-test.js cache-busting opdateret til v6.46
 
       v6.45
       2026-12-03
@@ -315,13 +321,13 @@
         font: 700 12px Arial;
       "
     >
-      TEST v6.45
+      TEST v6.46
     </div>
     <main class="app">
       <aside class="panel left">
         <h1>Breaker<span>Settings</span></h1>
         <p class="subtitle">
-          TEST v6.45 - Keypad og ABB DIP-vejledning
+          TEST v6.46 - Korrigeret ABB DIP-grafik
         </p>
         <div class="testBanner">TESTSIDE - live er ikke overskrevet</div>
         <label>Fabrikat</label
@@ -462,7 +468,7 @@
         <section id="dipSwitchGuide" class="hidden" aria-live="polite"></section>
       </aside>
     </main>
-    <script src="app-test.js?v=6.45"></script>
+    <script src="app-test.js?v=6.46"></script>
     <div
       style="
         position: fixed;
@@ -478,7 +484,7 @@
         box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
       "
     >
-      TEST v6.45 - live ikke opdateret
+      TEST v6.46 - live ikke opdateret
     </div>
   </body>
 </html>

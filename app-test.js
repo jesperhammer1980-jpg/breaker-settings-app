@@ -3239,9 +3239,21 @@ function renderDipThresholdControl(
   if (info)
     info.textContent =
       "Fysisk DIP-switch. Kun trin inden for den beregnede Ik-grænse kan vælges manuelt.";
+  const automaticFactor =
+    automatic &&
+    !automatic.error &&
+    !automatic.verify &&
+    isN(automatic.factor)
+      ? automatic.factor
+      : null;
   return {
     choice: st[stateKey],
-    factor: st[stateKey] === "AUTO" || st[stateKey] === "OFF" ? null : Number(st[stateKey]),
+    factor:
+      st[stateKey] === "AUTO"
+        ? automaticFactor
+        : st[stateKey] === "OFF"
+          ? null
+          : Number(st[stateKey]),
   };
 }
 function resetDipSelections() {
@@ -3282,7 +3294,7 @@ const ABB_DIP_GRAPHIC_LAYOUTS = {
     lBase: 0.4,
     lParts: [0.02, 0.04, 0.08, 0.16, 0.32],
     shortParts: [1, 1.5, 2, 5.5],
-    earthParts: [0.2, 0.25, 0.5],
+    earthParts: [0.2, 0.25, 0.55],
     source: "ABB XT2-XT4 Ekip DIP LSI-LSIG manual",
   },
 };
@@ -3310,7 +3322,7 @@ function dipBankHtml(title, parts, states, detail) {
 }
 function dipSelectorHtml(label, value, detail) {
   if (value === undefined || value === null || value === "") return "";
-  return `<section class="dipBank dipSelector"><h4>${label}</h4><div class="dipSelectorValue">${value}</div><p>${detail}</p></section>`;
+  return `<section class="dipBank dipSelector"><h4>${label}</h4><p><strong>${value}</strong><br>${detail}</p></section>`;
 }
 function abbDipText(value, inA, label, base = "In") {
   if (value === "OFF") return `${label}: OFF`;
@@ -3350,13 +3362,32 @@ function renderDipSwitchGuide({ s, f, r, inA, ir, selectedTr, siMode, i2Dip, i3D
   const banks = [];
   const lStates = dipSwitchStates(ir.factor, layout.lBase, layout.lParts);
   banks.push(dipBankHtml("I1", layout.lParts, lStates, `I1 = ${fmt(layout.lBase)} + Σ = ${fmt(ir.factor)} × In = ${fmtA(ir.value)}`));
-  banks.push(dipSelectorHtml("t1", `${fmt(selectedTr)} s`, "Fysisk tidsvælger på ABB-fronten."));
+  banks.push(
+    dipSelectorHtml(
+      "t1",
+      `${fmt(selectedTr)} s`,
+      "Dokumenteret værdi; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
+    ),
+  );
   if (r.shortCircuitSelector)
-    banks.push(dipSelectorHtml("S/I", siMode, "Fysisk valg af enten I2/t2 eller I3."));
+    banks.push(
+      dipSelectorHtml(
+        "S/I",
+        siMode,
+        "Dokumenteret funktionsvalg; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
+      ),
+    );
   if (i2Dip) {
     const active = i2Dip.choice !== "OFF";
     banks.push(dipBankHtml("I2", layout.shortParts, active ? dipSwitchStates(i2Dip.factor, 0, layout.shortParts) : layout.shortParts.map(() => false), active ? `I2 = ${fmt(i2Dip.factor)} × ${r.isdBase === "In" ? "In" : "I1"}` : "I2 = OFF"));
-    if (active && selectedTsd) banks.push(dipSelectorHtml("t2", selectedTsd.label, "Fysisk tidsvælger på ABB-fronten."));
+    if (active && selectedTsd)
+      banks.push(
+        dipSelectorHtml(
+          "t2",
+          selectedTsd.label,
+          "Dokumenteret værdi; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
+        ),
+      );
   }
   if (i3Dip) {
     const active = i3Dip.choice !== "OFF";
@@ -3366,7 +3397,13 @@ function renderDipSwitchGuide({ s, f, r, inA, ir, selectedTr, siMode, i2Dip, i3D
     const active = earthFault.choice !== "OFF";
     banks.push(dipBankHtml("I4", layout.earthParts, active ? dipSwitchStates(Number(earthFault.choice), 0, layout.earthParts) : layout.earthParts.map(() => false), active ? `I4 = ${fmt(earthFault.choice)} × In` : "I4 = OFF"));
     if (active && earthFault.selectedTime)
-      banks.push(dipSelectorHtml("t4", earthFault.selectedTime.label, "Fysisk tidsvælger på ABB-fronten."));
+      banks.push(
+        dipSelectorHtml(
+          "t4",
+          earthFault.selectedTime.label,
+          "Dokumenteret værdi; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
+        ),
+      );
   }
   if (banks.some((bank) => !bank)) {
     el.innerHTML = `<h3>ABB DIP-switches</h3><p class="dipStatus">DIP-switch-layout ikke verificeret for denne relævariant.</p><p class="dipSummary">${summary.join("<br>")}</p>`;
@@ -6614,7 +6651,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.45-test",
+      version: "v6.46-test",
       anonymousId: anonymousId(),
       selection: selection(),
     });
