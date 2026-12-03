@@ -3274,11 +3274,56 @@ function documentationMissingForCurrentSelection() {
   return missing;
 }
 
-function renderDipSwitchGuide() {
-  const el = document.getElementById("dipSwitchGuide");
-  if (!el) return;
-  el.replaceChildren();
-  el.classList.add("hidden");
+const abbXT2Panel={key:"",confirmed:false,neutral:""};
+function renderDipSwitchGuide({s,f,r,inA,ir,selectedTr,i2Dip,i3Dip,selectedTsd}) {
+  const box=document.getElementById("dipSwitchGuide"),ctrl=document.getElementById("abbXT2PanelControls");
+  if(!box||!ctrl)return;
+  const eligible=s.brand==="ABB"&&f.frame==="XT2"&&r.name==="Ekip Dip LSI"&&inA===100&&P()==="4P";
+  const key=[s.brand,f.frame,r.name,inA,P()].join("|");
+  if(abbXT2Panel.key!==key){abbXT2Panel.key=key;abbXT2Panel.confirmed=false;abbXT2Panel.neutral="";}
+  ctrl.classList.toggle("hidden",!eligible);
+  box.replaceChildren();box.classList.add("hidden");
+  if(!eligible)return;
+  document.getElementById("abbXT2Confirmed").checked=abbXT2Panel.confirmed;
+  document.getElementById("abbXT2Neutral").value=abbXT2Panel.neutral;
+  const eq=(x,y)=>Number.isFinite(x)&&Math.abs(x-y)<0.000001;
+  const example=eq(ir?.factor,0.8)&&i2Dip&&i2Dip.choice!=="OFF"&&eq(i2Dip.factor,3)
+    &&i3Dip&&i3Dip.choice!=="OFF"&&eq(i3Dip.factor,7)
+    &&[3,12,36,60].includes(Number(selectedTr))
+    &&selectedTsd&&String(selectedTsd.label).includes("0,1 s")
+    &&String(selectedTsd.label).includes("I²t ON")
+    &&!(st.documentationIssues||[]).length;
+  if(!example||!abbXT2Panel.confirmed||!["on100","on50"].includes(abbXT2Panel.neutral))return;
+  const timeCodes={3:["down","down"],12:["down","up"],36:["up","down"],60:["up","up"]};
+  const t1=timeCodes[Number(selectedTr)];
+  if(!t1)return;
+  const contacts=[
+    ["N1","ON","up"],["N2","100/50",abbXT2Panel.neutral==="on100"?"up":"down"],
+    ["L1","0,02","down"],["L2","0,04","down"],["L3","0,08","up"],["L4","0,16","down"],["L5","0,32","up"],
+    ["T1a","t1",t1[0]],["T1b","t1",t1[1]],
+    ["S1","1","up"],["S2","1,5","down"],["S3","2","up"],["S4","5,5","down"],
+    ["T2a","t2","down"],["T2b","t2","up"],["C1","I²t","up"],
+    ["I3a","1","down"],["I3b","1,5","up"],["I3c","2","down"],["I3d","5,5","up"]
+  ];
+  const xs=[20,64,134,173,212,251,290,337,376,453,492,531,570,627,666,713,791,830,869,908];
+  const cells=contacts.map(([id,name,pos],i)=>{
+    const x=xs[i],y=pos==="up"?113:151;
+    return `<g data-contact="${id}" data-position="${pos}"><text x="${x+12}" y="104" text-anchor="middle" font-size="12" fill="#152d29">${name}</text><rect x="${x}" y="110" width="24" height="70" rx="2" fill="#f3f5f4" stroke="#2b4741" stroke-width="2"/><rect x="${x+3}" y="${y}" width="18" height="26" rx="1" fill="#1e6f50"/><text x="${x+12}" y="198" text-anchor="middle" font-size="10" fill="#152d29">${id}</text></g>`;
+  }).join("");
+  const neutralText=abbXT2Panel.neutral==="on100"?"ON / 100 %":"ON / 50 %";
+  box.innerHTML=`<h3>ABB XT2 LSI – teknisk kontrolillustration</h3>
+    <p class="abbXT2Notice"><strong>IKKE EN FYSISK INDSTILLINGSANVISNING.</strong> Kun ABB's dokumenterede eksempel visualiseres. Verificér frontrevision og kontakter i fabrikantens instruktion før fysisk indstilling.</p>
+    <div class="abbXT2Scroll" role="region" aria-label="ABB kontaktillustration, rul vandret" tabindex="0">
+      <svg viewBox="0 0 980 230" role="img" aria-label="Kontrolillustration, ikke installationsanvisning">
+      <rect x="1" y="1" width="978" height="228" fill="#dbe4e0" stroke="#56766c" stroke-width="2"/>
+      <text x="14" y="25" font-size="16" font-family="Arial" font-weight="bold" fill="#a13416">KUN TEST – IKKE TIL FYSISK INDSTILLING</text>
+      <g font-family="Arial" font-size="18" fill="#102b23" font-weight="bold">
+      <text x="19" y="72">N · ${neutralText}</text><text x="135" y="72">L / I1 80 A · t1 ${Number(selectedTr)} s</text>
+      <text x="454" y="72">S / I2 300 A</text><text x="793" y="72">I / I3 700 A</text></g>
+      <g stroke="#648477" stroke-width="2"><path d="M119 60V211 M434 60V211 M774 60V211"/></g>${cells}</svg>
+    </div>
+    <p class="abbXT2Foot">Kilde: <a href="https://library.e.abb.com/public/10de90d3f23f480e9047a6f477d88ed0/1SDH000721R0510.pdf" target="_blank" rel="noopener noreferrer">ABB 1SDH000721R0510, fig. 3–8</a>. Rækkefølgen støttes af ABB's LSI-foto af In 160 A; den konkrete IEC 100 A-revision er endnu ikke identificeret. Kontakterne indgår ikke i Kopiér-resultatet.</p>`;
+  box.classList.remove("hidden");
 }
 function renderDocumentationStatus() {
   const warning = document.getElementById("documentationWarning"),
@@ -6520,7 +6565,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.49-test",
+      version: "v6.50-test",
       anonymousId: anonymousId(),
       selection: selection(),
     });
@@ -7106,6 +7151,8 @@ function syncInputsForRating(inA) {
   st.inc = String(inA);
 }
 function bind() {
+  $("abbXT2Confirmed").onchange = (e) => { abbXT2Panel.confirmed = e.target.checked; render(); };
+  $("abbXT2Neutral").onchange = (e) => { abbXT2Panel.neutral = e.target.value; render(); };
   $("brand").onchange = (e) => {
     const oldPole = P();
     st.brand = e.target.value;

@@ -21,7 +21,13 @@
       .dipSwitch.on { border-color: #3ce17d; background: #12392a; }
       .dipSwitch.on b { color: #55e88e; }
       @media (max-width: 640px) { .dipGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    </style>
+    
+    .abbXT2Notice{border-left:4px solid #d89546;padding:10px 12px;background:#302819;color:#ffdea3;font-size:13px}
+    .abbXT2Scroll{overflow-x:auto;border:1px solid #71949a;max-width:100%;overscroll-behavior-x:contain}
+    .abbXT2Scroll svg{display:block;width:100%;min-width:920px;height:auto;font-family:Arial,sans-serif}
+    .abbXT2Foot{font-size:12px;opacity:.85;line-height:1.55}
+    #abbXT2PanelControls label{line-height:1.45}
+</style>
   </head>
   <body>
     <a
@@ -336,13 +342,13 @@
         font: 700 12px Arial;
       "
     >
-      TEST v6.49
+      TEST v6.50
     </div>
     <main class="app">
       <aside class="panel left">
         <h1>Breaker<span>Settings</span></h1>
         <p class="subtitle">
-          TEST v6.49 - ABB frontundersøgelse
+          TEST v6.50 - ABB frontundersøgelse
         </p>
         <div class="testBanner">TESTSIDE - live er ikke overskrevet</div>
         <label>Fabrikat</label
@@ -403,7 +409,14 @@
           <label for="i3Choice">I3 (I-beskyttelse)</label><select id="i3Choice"></select>
           <div id="i3Info" style="font-size: 12px; opacity: 0.75; margin-top: 6px"></div>
         </div
-        ><div id="irSettingWrap" class="statsBox hidden">
+        >
+        <div id="abbXT2PanelControls" class="statsBox hidden">
+          <h3>ABB XT2 LSI · illustration (TEST)</h3>
+          <label style="display:block"><input id="abbXT2Confirmed" type="checkbox"> Bekræft nyere Ekip Dip LSI 4P med fysisk neutral-DIP og samme mærkninger som ABB's foto</label>
+          <label for="abbXT2Neutral">Neutral (kun illustrationen)</label>
+          <select id="abbXT2Neutral"><option value="">Vælg faktisk neutralindstilling</option><option value="on100">ON / 100 %</option><option value="on50">ON / 50 %</option></select>
+          <p>Vises kun ved ABB-eksemplet I1 80 A, I2 300 A, I3 700 A, t2 0,1 s I²t ON, og gyldige beregninger. Ikke en installationsanvisning. Ingen indstilling kopieres fra illustrationen.</p>
+        </div><div id="irSettingWrap" class="statsBox hidden">
           <h3 id="irSettingTitle">Ir setting method</h3>
           <div id="irSettings" class="plugs"></div>
         </div
@@ -483,7 +496,7 @@
         <section id="dipSwitchGuide" class="hidden" aria-live="polite"></section>
       </aside>
     </main>
-    <script src="app-test.js?v=6.49"></script>
+    <script src="app-test.js?v=6.50"></script>
     <div
       style="
         position: fixed;
@@ -499,7 +512,7 @@
         box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
       "
     >
-      TEST v6.49 - live ikke opdateret
+      TEST v6.50 - live ikke opdateret
     </div>
   </body>
 </html>
