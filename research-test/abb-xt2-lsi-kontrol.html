@@ -20,11 +20,14 @@
 <body><main>
   <h1>Intern prototype: ABB XT2 Ekip Dip LSI 4P</h1>
   <p class="warning"><strong>Ikke en fysisk indstillingsanvisning.</strong> Produktrevision, I²t og OFF-koder er ikke fuldt verificeret. Tomme kontakter betyder ukendt stilling.</p>
-  <p>Faseeksempel: I1 0,8 × In, I2 3 × In og I3 7 × In. Prototypen er isoleret fra BreakerSettings og ændrer ingen faseindstillinger.</p>
+  <p>Kun ABB's illustrerede faseeksempel kan vises grafisk: I1 0,8 × In, I2 3 × In, I3 7 × In og t2 0,1 s I²t ON. Prototypen ændrer ingen indstillinger i BreakerSettings.</p>
   <div class="controls">
-    <label>Hardwarevariant <select id="hardware"><option value="">Vælg faktisk hardware</option><option value="dip">Ekip Dip med fysisk neutral (undersøgelse)</option><option value="electronic">Ældre Ekip LSI: elektronisk neutral (undersøgelse)</option></select></label>
+    <label>Hardwarevariant <select id="hardware"><option value="">Bekræft faktisk hardware</option><option value="dip">Bekræftet nyere Ekip Dip med fysisk neutral</option><option value="electronic">Ældre Ekip LSI med elektronisk neutral</option></select></label>
     <label>In <select id="rating"><option value="100">100 A</option><option value="63">63 A (neutralregel under 100 A)</option></select></label>
     <label>Neutralbeskyttelse <select id="neutral"><option value="">Vælg faktisk neutralindstilling</option><option value="off">OFF</option><option value="on50">ON / 50 %</option><option value="on100">ON / 100 %</option></select></label>
+    <label>I1 <select id="i1"><option value="">Ikke valgt</option><option value="0.8">0,8 × In = 80 A (ABB-eksempel)</option><option value="1">1 × In = 100 A (ikke illustreret)</option></select></label>
+    <label>I2 <select id="i2"><option value="">Ikke valgt</option><option value="3">3 × In = 300 A (ABB-eksempel)</option><option value="1">1 × In = 100 A (ikke illustreret)</option><option value="7">7 × In = 700 A (ikke illustreret)</option><option value="off">OFF (ikke illustreret)</option></select></label>
+    <label>I3 <select id="i3"><option value="">Ikke valgt</option><option value="7">7 × In = 700 A (ABB-eksempel)</option><option value="1">1 × In = 100 A (ikke illustreret)</option><option value="3">3 × In = 300 A (ikke illustreret)</option><option value="off">OFF (ikke illustreret)</option></select></label>
     <label>t1 <select id="time1"><option value="">Ikke valgt</option><option value="3">3 s</option><option value="12">12 s</option><option value="36">36 s</option><option value="60">60 s</option></select></label>
     <label>t2 <select id="time2"><option value="">Ikke valgt</option><option value="0.05">0,05 s</option><option value="0.1">0,1 s</option><option value="0.2">0,2 s</option><option value="0.4">0,4 s</option></select></label>
     <label>Kurve <select id="curve"><option value="">Ikke valgt</option><option value="on">I²t ON</option><option value="off">I²t OFF (retning uafklaret)</option></select></label>

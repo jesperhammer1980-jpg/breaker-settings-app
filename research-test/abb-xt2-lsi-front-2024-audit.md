@@ -2,6 +2,18 @@
 
 Status: RESEARCH, IKKE EN INDSTILLINGSANVISNING. Ingen integration, ingen TEST- eller LIVE-aendringer. Denne rapport praeciserer og korrigerer usikkerheder i den tidligere kontakttabel, uden at aendre prototypen.
 
+## Rettelse: figur 3 og PDF-tekstlag
+
+Den originale ABB-PDF 1SDH000721R0510 Rev. B, PDF-side 2, figur 3 viser visuelt **L = S, L = I eller S ≥ I**. Se [forstørret originaludsnit](screenshots/abb-fig3-parameterinkonsistens-original.png), rasteriseret direkte fra PDF-siden. Pypdf's tekstudtræk fra samme side returnerer derimod `L = S or L = I or S > I`. Tekstlaget gengiver således ikke den synlige lighedsstreg. Den tidligere version af denne rapport konkluderede fejlagtigt, at originalen skrev S > I; dette trækkes tilbage. Appens eksisterende spærring ved I2 ≥ I3 er ikke ændret.
+
+## Evidensklasser
+
+- **Dokumenteret fysisk kontakt/position:** en synlig kontakt og dens mekaniske stilling i en angiven ABB-figur, fx de konkrete eksempler i fig. 4-6 og neutral-eksemplet i fig. 8. 2024-fotoet viser LSI-frontens overordnede rækkefølge på en 160 A-enhed.
+- **Teknisk udledning:** overførsel fra 160 A-fotoet eller fælles LSI/LSIG-illustration til en bestemt IEC 100 A-enhed, eller afledning af en anden kombination fra additive mærkninger. En udledning er ikke en selvstændigt fotograferet og verificeret kontaktstilling.
+- **Ukendt:** en position, fysisk frontrevision eller konkret forbindelse mellem monteret enhed og bestillingsnummer, som ovenstående kilder ikke dokumenterer tilstrækkeligt. Den må ikke fremstilles som verificeret.
+
+Der er foretaget fornyet søgning i ABBs produktside, dokumentbibliotek og katalogopslag. Der er ikke fundet et entydigt producentfoto eller en produktionstegning af 1SDA100135R1 med læsbare fysiske kontaktmærkninger. ABBs produktside har et billede med anden synlig rating og relætype, jf. nedenfor. [ABB 2024-foto sammenholdt med den eksisterende prototype](screenshots/abb-2024-vs-prototype.png); [manualens figurer sammenholdt med prototypen](screenshots/sammenligning.png). Billederne har forskellige konfigurationer og er alene forskningsmateriale.
+
 ## Kilder og billedgrundlag
 
 - [ABB XT2-XT4 Ekip Dip Trip Harmonization, 30. maj 2024, side 2](https://library.e.abb.com/public/3827475f8b1649dd9de3d5c0c08d0525/XT2-XT4%20Ekip%20Dip%20Trip%20Announcement.pdf): foto af front maerket Ekip Dip LSI og In 160 A; tekst om fysisk neutral-DIP. Varenummereksemplerne i meddelelsen er UL/CSA, ikke identifikation af en IEC 100 A-enhed.
@@ -46,9 +58,9 @@ Tidskoder i tidligere tabel er afbildet i manualens fig. 4-5: henholdsvis ned/ne
 2. Tidligere kontakttabels generelle kolonner 'bidrag op / intet bidrag ned' for alle alternative L/S/I-vaegte er ikke selvstaendigt verificeret for samtlige kontaktkombinationer blot ved figurernes tre eksempler. Trykte vaegte, sumformler og et eksempel er ikke i sig selv uafhaengige fotos af alle alternative stillinger. Brug derfor kun de konkrete eksempelpositioner ovenfor som direkte aflæste.
 3. I²t ON op er vist i fig. 5's 0,1 s-eksempel. Et utvetydigt separat OFF-eksempel og sammenhaengen med de alternative t2-koder mangler her; prototypens C1-position er ikke godkendt for praktisk brug.
 4. I2 OFF- og I3 OFF-bankkoder, neutralens anden kontakt ved N OFF samt installeret 100 A-enheds aktuelle neutralvalg er ikke verificeret. Ingen af disse maa bestemmes ud fra et gæt eller en fabriksstandard.
-5. ABBs fig. 3 skriver L = S, L = I eller S > I som parameterinkonsistens. Den eksisterende kontakttabel skriver S ≥ I; dette er ikke en ordret gengivelse af den viste kilde. Appens eksisterende strengere spærring er ikke aendret af denne research.
+5. ABBs fig. 3 viser visuelt L = S, L = I eller S ≥ I som parameterinkonsistens. PDF-tekstlaget udtraekker fejlagtigt S > I; se rettelsen og originaludsnittet oeverst. Appens eksisterende spærring er ikke aendret af denne research.
 6. Det viste 160 A-foto har korrekt LSI-disposition, men der er ikke fundet et entydigt originalfoto af 1SDA100135R1 eller 1SDA100018R1 med laesbare kontaktmaerkninger. ABBs generiske 400 px produktbillede er en anden relae-/ratingmaerkning, jf. ovenfor.
 
 ## Naeste dokumentationsskridt
 
-Bed ABB om et maalsaettende frontfoto eller fronttegning for IEC 1SDA100135R1 (og bekraeftet monteret udloser i 1SDA100018R1), en komplet switch-/stillingsoversigt inkl. I²t ON/OFF samt bekraeftelse af alternative vaegte, OFF-banker og revisionsidentifikation. Indtil da er en praktisk fysisk SVG-anvisning ikke frigivet. Der er ikke sendt nogen henvendelse til ABB.
+Bed ABB om et maalsaettende frontfoto eller fronttegning for IEC 1SDA100135R1 (og bekraeftet monteret udloser i 1SDA100018R1), en komplet switch-/stillingsoversigt inkl. I²t ON/OFF samt bekraeftelse af alternative vaegte, OFF-banker og revisionsidentifikation. Alternativt kræves fra en konkret udløser: læsbart varenummer, serienummer/revision, 4P- og 100 A-mærkning samt skarpe fotos vinkelret på hele fronten og hver enkelt kontaktmærkning; derudover ABBs bekræftelse af mekanisk ON/OFF-retning og de kontaktkombinationer, som et enkelt foto ikke viser. Indtil da er en praktisk fysisk SVG-anvisning ikke frigivet. Der er ikke sendt nogen henvendelse til ABB.
