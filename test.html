@@ -5,6 +5,24 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>BreakerSettings</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+      #dipSwitchGuide { margin-top: 16px; border-top: 1px solid #263746; padding-top: 14px; }
+      #dipSwitchGuide h3 { margin: 0 0 8px; color: #b7d4e5; font-size: 15px; }
+      .dipSource, .dipStatus, .dipSummary { margin: 6px 0; color: #9eb1bf; font-size: 12px; line-height: 1.45; }
+      .dipStatus { color: #f0bf74; }
+      .dipGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
+      .dipBank { min-width: 0; border: 1px solid #314555; background: #101d27; padding: 8px; }
+      .dipBank h4 { margin: 0 0 7px; color: #d7e8f2; font-size: 13px; }
+      .dipBank p { margin: 7px 0 0; color: #90a5b4; font-size: 11px; line-height: 1.3; }
+      .dipSwitches { display: flex; gap: 4px; flex-wrap: wrap; }
+      .dipSwitch { width: 30px; border: 1px solid #536a7c; background: #182833; text-align: center; font-size: 10px; }
+      .dipSwitch span, .dipSwitch b { display: block; padding: 3px 1px; }
+      .dipSwitch b { color: #708896; font-size: 9px; border-top: 1px solid #344d5e; }
+      .dipSwitch.on { border-color: #3ce17d; background: #12392a; }
+      .dipSwitch.on b { color: #55e88e; }
+      .dipSelectorValue { border: 1px solid #4d6678; color: #d7e8f2; padding: 7px; font-size: 13px; text-align: center; }
+      @media (max-width: 640px) { .dipGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
   </head>
   <body>
     <a
@@ -35,6 +53,12 @@
     >
     <!--
       Versionshistorik
+
+      v6.45
+      2026-12-03
+      - MicroLogic 5/6/7 foretrækker nu en direkte dokumenteret Ir-drejeknapsindstilling, når den giver samme effektive Ir som keypad-finjustering; keypad vises kun, når 1 A-trinnet giver en reel fordel
+      - ABB Ekip Dip får en TEST-only fysisk DIP-vejledning under dokumentationen for verificerede XT2-XT6 LS/I- og XT2-XT4 LSI/LSIG-layouts; ikke-verificerede varianter får aldrig en opdigtet illustration
+      - app-test.js cache-busting opdateret til v6.45
 
       v6.44
       2026-11-26
@@ -291,13 +315,13 @@
         font: 700 12px Arial;
       "
     >
-      TEST v6.44
+      TEST v6.45
     </div>
     <main class="app">
       <aside class="panel left">
         <h1>Breaker<span>Settings</span></h1>
         <p class="subtitle">
-          TEST v6.44 - Generel Kopiér-validering
+          TEST v6.45 - Keypad og ABB DIP-vejledning
         </p>
         <div class="testBanner">TESTSIDE - live er ikke overskrevet</div>
         <label>Fabrikat</label
@@ -435,9 +459,10 @@
           <button id="copy">Kopiér</button>
         </div>
         <pre id="output" class="output"></pre>
+        <section id="dipSwitchGuide" class="hidden" aria-live="polite"></section>
       </aside>
     </main>
-    <script src="app-test.js?v=6.44"></script>
+    <script src="app-test.js?v=6.45"></script>
     <div
       style="
         position: fixed;
@@ -453,7 +478,7 @@
         box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
       "
     >
-      TEST v6.44 - live ikke opdateret
+      TEST v6.45 - live ikke opdateret
     </div>
   </body>
 </html>

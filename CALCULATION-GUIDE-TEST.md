@@ -20,7 +20,7 @@ Denne reference beskriver den implementerede TEST-logik i `app-test.js`. Den er 
 5. Ved samme resultat vælges faktor nærmest `1`; derefter grovindstilling nærmest ønsket strøm og til sidst den lavere grovindstilling.
 6. Hvis ingen kandidat ligger ved eller under ønsket strøm, returneres en fejl med lavest mulige værdi.
 
-`bestFineIr` gælder kun relæer med dokumenteret elektronisk finjustering. Den lader drejeknappen sætte det dokumenterede maksimum og gennemløber de dokumenterede A-trin op til både drejeknappens værdi og ønsket strøm.
+bestFineIr gælder kun relæer med dokumenteret elektronisk finjustering. Den lader drejeknappen sætte det dokumenterede maksimum og gennemløber de dokumenterede A-trin op til både drejeknappens værdi og ønsket strøm. Hvis samme effektive Ir allerede kan nås med den dokumenterede fysiske drejeknap, vælges den direkte indstilling og keypad vises ikke. Er keypad-værdien tættere på ønsket strøm, bevares den dokumenterede 1 A-finjustering.
 
 `Calculated settings` kan for MicroLogic-serier med flere dokumenterede indstillingstyper vælge en alternativ type, hvis dens beregnede Ir kommer tættere på ønsket strøm end standardtypen. `Minimum settings` begrænser dette til standardtypen. Metoden ændrer ikke den generelle kandidatberegning for andre relæer.
 
@@ -55,6 +55,8 @@ ABB SACE Tmax XT IEC, dokument `1SDC210100D0206`, revision 08/2024, side 3/23 og
 - ABBs samme tabel dokumenterer `OFF` for I2 og I3. TEST viser OFF som fysisk DIP-valg for Ekip Dip-typerne og beholder den Ik-baserede automatiske beregning som standard for en aktiv beskyttelse. Manuelle numeriske I2/I3-valg filtreres til dokumenterede trin, der overholder den eksisterende Ik-grænse. I2 OFF skjuler t2.
 - Når I2 er OFF og I3 er aktiv, beregnes I3 mod `Ik min * 1000 * 0,8`; er både I2 og I3 aktive, bevares I3 mod `Ik max * 1000 * 0,8`. OFF har prioritet over AUTO-fejl og dokumenteres som OFF. Er begge kortslutningsfunktioner OFF eller inaktive, vises en advarsel om manglende aktiv kortslutningsbeskyttelse.
 - `Kopiér` er spærret, når den fysiske indstilling er ufuldstændig eller ugyldig: LS/I uden S/I-valg, LIG/LSIG uden I4-valg eller aktiv I4 uden t4, aktiv I2/I3 AUTO uden gyldigt producenttrin eller ingen aktiv kortslutningsbeskyttelse. Alle aktive Ir-, Isd-, Ii/I3- og ABB MIN/MED/MAX-I3-beregninger afleverer struktureret fejlstatus til samme kontrol; resultatteksten bliver ikke fortolket. Faste producentkarakteristikker og gyldige OFF-valg er komplette. `resetDipSelections()` nulstiller S/I, I2, I3, I4 og t4 ved frame-, relæ- og ratingskift, så valg ikke arves af en anden fysisk variant.
+- TEST viser en visuel DIP-vejledning under dokumentationsoutput, men kun hvor ABBs frontpaneldiagram verificerer switchbankens additive kontaktværdier: LS/I på XT2-XT6 samt LSI/LSIG på XT2-XT4. I1, I2, I3 og I4 beregnes til dokumenterede ON/OFF-bidrag. Tids- og S/I-vælgere vises med aktuel værdi. For andre kombinationer vises de korrekte tekstindstillinger sammen med "DIP-switch-layout ikke verificeret for denne relævariant"; appen tegner aldrig et gættet layout.
+- Fysiske kilder: ABB 1SDH000721R0510, side 3-6 (XT2-XT4 Ekip DIP LSI/LSIG), ABB 1SDH002011A1001, side 43 (XT5 Ekip Dip LS/I) og ABB 1SDH002012A1001, side 34 (XT6 Ekip Dip LS/I).
 
 Eksempel: XT5, In 400 A, ønsket 280 A giver LS/I `I1 = 0,68 x In = 272 A`, mens LSI kan bruge `I1 = 0,70 x In = 280 A`.
 

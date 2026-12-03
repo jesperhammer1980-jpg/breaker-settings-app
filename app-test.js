@@ -2872,6 +2872,21 @@ function bestFineIr(bases, cfg, desired) {
   }
   return out || { error: true, minValue: minimum, desired, fine: true, step };
 }
+function fineIrImprovesOnDial(fine, dial) {
+  if (!fine || fine.error || fine.verify) return false;
+  if (!dial || dial.error || dial.verify) return true;
+  // A keypad setting is useful only when it produces a strictly closer allowed Ir.
+  // An equal physical dial setting is simpler to set and document.
+  return fine.value > dial.value + 0.000001;
+}
+function bestDialOrFineIr(bases, factors, cfg, desired) {
+  const dial = best(bases, factors, desired);
+  if (!cfg) return dial;
+  const fine = bestFineIr(bases, cfg, desired);
+  // The documented electronic range remains authoritative below its minimum.
+  if (fine.error) return fine;
+  return fineIrImprovesOnDial(fine, dial) ? fine : dial;
+}
 function under(factors, base, limit) {
   if (!factors || !factors.length) return null;
   if (!factors.every(isN)) return { verify: true, status: statusText(factors) };
@@ -3245,6 +3260,119 @@ function documentationMissingForCurrentSelection() {
   if (r.earthFault && st.gChoice && st.gChoice !== "OFF" && !st.tgChoice)
     missing.push("Vælg t4 for den aktive I4-indstilling.");
   return missing;
+}
+
+const ABB_DIP_GRAPHIC_LAYOUTS = {
+  "Ekip Dip LS/I": {
+    frames: ["XT2", "XT4", "XT5", "XT6"],
+    lBase: 0.4,
+    lParts: [0.04, 0.08, 0.16, 0.32],
+    shortParts: [1, 1.5, 2, 5.5],
+    source: "ABB Ekip Dip LS/I front-panel diagram",
+  },
+  "Ekip Dip LSI": {
+    frames: ["XT2", "XT4"],
+    lBase: 0.4,
+    lParts: [0.02, 0.04, 0.08, 0.16, 0.32],
+    shortParts: [1, 1.5, 2, 5.5],
+    source: "ABB XT2-XT4 Ekip DIP LSI-LSIG manual",
+  },
+  "Ekip Dip LSIG": {
+    frames: ["XT2", "XT4"],
+    lBase: 0.4,
+    lParts: [0.02, 0.04, 0.08, 0.16, 0.32],
+    shortParts: [1, 1.5, 2, 5.5],
+    earthParts: [0.2, 0.25, 0.5],
+    source: "ABB XT2-XT4 Ekip DIP LSI-LSIG manual",
+  },
+};
+function dipSwitchStates(value, base, parts) {
+  const target = Number(value) - Number(base || 0);
+  if (!Number.isFinite(target)) return null;
+  const limit = 1 << parts.length;
+  for (let mask = 0; mask < limit; mask += 1) {
+    const sum = parts.reduce(
+      (total, part, index) => total + (mask & (1 << index) ? part : 0),
+      0,
+    );
+    if (Math.abs(sum - target) <= 0.000001)
+      return parts.map((_, index) => Boolean(mask & (1 << index)));
+  }
+  return null;
+}
+function dipBankHtml(title, parts, states, detail) {
+  if (!states) return "";
+  return `<section class="dipBank"><h4>${title}</h4><div class="dipSwitches">${parts
+    .map(
+      (part, index) => `<div class="dipSwitch ${states[index] ? "on" : "off"}"><span>${fmt(part)}</span><b>${states[index] ? "ON" : "OFF"}</b></div>`,
+    )
+    .join("")}</div><p>${detail}</p></section>`;
+}
+function dipSelectorHtml(label, value, detail) {
+  if (value === undefined || value === null || value === "") return "";
+  return `<section class="dipBank dipSelector"><h4>${label}</h4><div class="dipSelectorValue">${value}</div><p>${detail}</p></section>`;
+}
+function abbDipText(value, inA, label, base = "In") {
+  if (value === "OFF") return `${label}: OFF`;
+  return `${label}: ${fmt(value)} × ${base} = ${fmtA(Number(value) * inA)}`;
+}
+function renderDipSwitchGuide({ s, f, r, inA, ir, selectedTr, siMode, i2Dip, i3Dip, selectedTsd, earthFault }) {
+  const el = document.getElementById("dipSwitchGuide");
+  if (!el) return;
+  const isAbbDip = s.brand === "ABB" && r && r.physicalDipThresholds;
+  el.classList.toggle("hidden", !isAbbDip);
+  if (!isAbbDip) {
+    el.innerHTML = "";
+    return;
+  }
+  const layout = ABB_DIP_GRAPHIC_LAYOUTS[r.name];
+  const selectionIssues = documentationMissingForCurrentSelection();
+  const summary = [];
+  if (ir && !ir.error && !ir.verify)
+    summary.push(`I1: ${fmt(ir.factor)} × In = ${fmtA(ir.value)}`);
+  if (selectedTr !== undefined && selectedTr !== null) summary.push(`t1: ${fmt(selectedTr)} s`);
+  if (r.shortCircuitSelector) summary.push(`S/I: ${siMode || "ikke valgt"}`);
+  if (i2Dip) summary.push(abbDipText(i2Dip.choice === "OFF" ? "OFF" : i2Dip.factor, inA, "I2", r.isdBase === "In" ? "In" : "I1"));
+  if (selectedTsd && i2Dip && i2Dip.choice !== "OFF") summary.push(`t2: ${selectedTsd.label}`);
+  if (i3Dip) summary.push(abbDipText(i3Dip.choice === "OFF" ? "OFF" : i3Dip.factor, inA, "I3"));
+  if (earthFault) {
+    summary.push(abbDipText(earthFault.choice === "OFF" ? "OFF" : earthFault.choice, inA, "I4"));
+    if (earthFault.choice && earthFault.choice !== "OFF" && earthFault.selectedTime)
+      summary.push(`t4: ${earthFault.selectedTime.label}`);
+  }
+  if (!layout || !layout.frames.includes(f.frame) || selectionIssues.length) {
+    const reason = selectionIssues.length
+      ? "Vælg eller ret de påkrævede indstillinger, før DIP-positioner vises."
+      : "DIP-switch-layout ikke verificeret for denne relævariant.";
+    el.innerHTML = `<h3>ABB DIP-switches</h3><p class="dipStatus">${reason}</p><p class="dipSummary">${summary.join("<br>") || "Ingen komplet indstilling valgt."}</p>`;
+    return;
+  }
+  const banks = [];
+  const lStates = dipSwitchStates(ir.factor, layout.lBase, layout.lParts);
+  banks.push(dipBankHtml("I1", layout.lParts, lStates, `I1 = ${fmt(layout.lBase)} + Σ = ${fmt(ir.factor)} × In = ${fmtA(ir.value)}`));
+  banks.push(dipSelectorHtml("t1", `${fmt(selectedTr)} s`, "Fysisk tidsvælger på ABB-fronten."));
+  if (r.shortCircuitSelector)
+    banks.push(dipSelectorHtml("S/I", siMode, "Fysisk valg af enten I2/t2 eller I3."));
+  if (i2Dip) {
+    const active = i2Dip.choice !== "OFF";
+    banks.push(dipBankHtml("I2", layout.shortParts, active ? dipSwitchStates(i2Dip.factor, 0, layout.shortParts) : layout.shortParts.map(() => false), active ? `I2 = ${fmt(i2Dip.factor)} × ${r.isdBase === "In" ? "In" : "I1"}` : "I2 = OFF"));
+    if (active && selectedTsd) banks.push(dipSelectorHtml("t2", selectedTsd.label, "Fysisk tidsvælger på ABB-fronten."));
+  }
+  if (i3Dip) {
+    const active = i3Dip.choice !== "OFF";
+    banks.push(dipBankHtml("I3", layout.shortParts, active ? dipSwitchStates(i3Dip.factor, 0, layout.shortParts) : layout.shortParts.map(() => false), active ? `I3 = ${fmt(i3Dip.factor)} × In = ${fmtA(i3Dip.factor * inA)}` : "I3 = OFF"));
+  }
+  if (earthFault && layout.earthParts) {
+    const active = earthFault.choice !== "OFF";
+    banks.push(dipBankHtml("I4", layout.earthParts, active ? dipSwitchStates(Number(earthFault.choice), 0, layout.earthParts) : layout.earthParts.map(() => false), active ? `I4 = ${fmt(earthFault.choice)} × In` : "I4 = OFF"));
+    if (active && earthFault.selectedTime)
+      banks.push(dipSelectorHtml("t4", earthFault.selectedTime.label, "Fysisk tidsvælger på ABB-fronten."));
+  }
+  if (banks.some((bank) => !bank)) {
+    el.innerHTML = `<h3>ABB DIP-switches</h3><p class="dipStatus">DIP-switch-layout ikke verificeret for denne relævariant.</p><p class="dipSummary">${summary.join("<br>")}</p>`;
+    return;
+  }
+  el.innerHTML = `<h3>ABB DIP-switches</h3><p class="dipSource">${layout.source}; ON/OFF er beregnet af ABBs dokumenterede additive switchværdier.</p><div class="dipGrid">${banks.join("")}</div><p class="dipSummary">${summary.join("<br>")}</p>`;
 }
 function renderDocumentationStatus() {
   const warning = document.getElementById("documentationWarning"),
@@ -6252,10 +6380,12 @@ function nsIrOptions(s, r, bases, desired) {
   }
   return visible;
 }
-function nsxFineIrOptions(s, r, f, inA, bases, desired) {
+function nsxFineIrOptions(s, r, f, inA, bases, factors, desired) {
   if (s.brand !== "Schneider Electric" || s.series !== "ComPacT NSX") return [];
   const cfg = fineIrConfig(r.irFine, f.frame, inA);
   if (!cfg) return [];
+  const fine = bestFineIr(bases, cfg, desired);
+  if (!fineIrImprovesOnDial(fine, best(bases, factors, desired))) return [];
   return [
     {
       id: "nsxFine",
@@ -6264,7 +6394,7 @@ function nsxFineIrOptions(s, r, f, inA, bases, desired) {
       detail: `Ir (A) - ${fmt(cfg.step)} A keypad-trin`,
       fine: true,
       fineCfg: cfg,
-      best: bestFineIr(bases, cfg, desired),
+      best: fine,
     },
   ];
 }
@@ -6484,7 +6614,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.44-test",
+      version: "v6.45-test",
       anonymousId: anonymousId(),
       selection: selection(),
     });
@@ -6599,11 +6729,9 @@ function render() {
   const tmLSteps = namedStepsByRating(r.lStepsByRating, f, inA, ABB_TM_L_FACTORS);
   let irFactors = settingValues(r.ir, f, inA, [1]) || [1];
   const fineIrCfg = fineIrConfig(r.irFine, f.frame, inA);
-  let ir = fineIrCfg
-    ? bestFineIr(bases, fineIrCfg, desired)
-    : best(bases, irFactors, desired);
+  let ir = bestDialOrFineIr(bases, irFactors, fineIrCfg, desired);
   const mtzIrOpts = mtzIrOptions(s, r, inA, desired);
-  const nsxFineIrOpts = nsxFineIrOptions(s, r, f, inA, bases, desired);
+  const nsxFineIrOpts = nsxFineIrOptions(s, r, f, inA, bases, irFactors, desired);
   const irOpts = mtzIrOpts.length
     ? mtzIrOpts
     : nsxFineIrOpts.length
@@ -7009,6 +7137,19 @@ function render() {
     )
     .join("");
   $("output").textContent = out.join("\n");
+  renderDipSwitchGuide({
+    s,
+    f,
+    r,
+    inA,
+    ir,
+    selectedTr,
+    siMode,
+    i2Dip,
+    i3Dip,
+    selectedTsd,
+    earthFault,
+  });
   renderBackup415V(s, f, c, inA);
   renderDocumentationStatus();
   usageStats.trackCalculation();
