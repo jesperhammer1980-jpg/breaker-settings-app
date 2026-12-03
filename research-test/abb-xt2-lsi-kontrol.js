@@ -4,6 +4,10 @@
 const NS = "http://www.w3.org/2000/svg";
 const rating = document.getElementById("rating");
 const neutral = document.getElementById("neutral");
+const hardware = document.getElementById("hardware");
+const time1 = document.getElementById("time1");
+const time2 = document.getElementById("time2");
+const curve = document.getElementById("curve");
 const panel = document.getElementById("panel");
 const status = document.getElementById("status");
 
@@ -28,6 +32,7 @@ function render() {
   neutral.querySelector('option[value="on50"]').disabled = limited;
   if (limited && neutral.value === "on50") neutral.value = "";
   const choice = neutral.value;
+  const physicalNeutral = hardware.value === "dip";
   status.textContent = choice
     ? `Valgt neutral: ${neutral.selectedOptions[0].textContent}. Fysisk vejledning er stadig ufuldstændig.`
     : "Vælg den faktisk ønskede neutralindstilling. Ingen fabriksstandard er forudvalgt.";
@@ -37,17 +42,25 @@ function render() {
   svg("rect", { x: 2, y: 45, width: 996, height: 180, fill: "#d8e1dd", stroke: "#37564a", "stroke-width": 3 });
   for (const x of [115, 415, 730, 925]) svg("line", { x1: x, y1: 45, x2: x, y2: 225, stroke: "#37564a", "stroke-width": 2 });
   label(12, 72, "N", 21); label(128, 72, "L / I1", 21); label(428, 72, "S / I2", 21); label(743, 72, "I / I3", 21); label(935, 72, "LSI", 18);
-  contact(20, "N1", choice ? (choice === "off" ? "down" : "up") : null);
-  contact(66, "N2", !limited && choice === "on50" ? "down" : !limited && choice === "on100" ? "up" : null);
-  const phase = Number(rating.value) === 100;
+  contact(20, "N1", physicalNeutral && choice ? (choice === "off" ? "down" : "up") : null);
+  contact(66, "N2", physicalNeutral && !limited && choice === "on50" ? "down" : physicalNeutral && !limited && choice === "on100" ? "up" : null);
+  const phase = physicalNeutral && Number(rating.value) === 100;
   [[130,"0.02","down"],[170,"0.04","down"],[210,"0.08","up"],[250,"0.16","down"],[290,"0.32","up"]].forEach(([x,n,p]) => contact(x,n,phase?p:null));
-  contact(340,"t1a",null); contact(375,"t1b",null);
+  const timeCodes = { "3": ["down", "down"], "12": ["down", "up"], "36": ["up", "down"], "60": ["up", "up"], "0.05": ["down", "down"], "0.1": ["down", "up"], "0.2": ["up", "down"], "0.4": ["up", "up"] };
+  const t1 = (phase && timeCodes[time1.value]) || [null, null];
+  contact(340,"t1a",t1[0]); contact(375,"t1b",t1[1]);
   [[435,"1","up"],[475,"1.5","down"],[515,"2","up"],[555,"5.5","down"]].forEach(([x,n,p]) => contact(x,n,phase?p:null));
-  contact(605,"t2a",null); contact(640,"t2b",null); contact(680,"I²t",null);
+  const t2 = (phase && timeCodes[time2.value]) || [null, null];
+  contact(605,"t2a",t2[0]); contact(640,"t2b",t2[1]);
+  contact(680,"I²t",phase && curve.value === "on" && time2.value === "0.1" ? "up" : null);
   [[750,"1","down"],[790,"1.5","up"],[830,"2","down"],[870,"5.5","up"]].forEach(([x,n,p]) => contact(x,n,phase?p:null));
   label(12, 20, "IKKE GODKENDT - TOM KONTAKT = UKENDT", 16);
   panel.append = oldAppend;
 }
 rating.addEventListener("change", () => { neutral.value = ""; render(); });
 neutral.addEventListener("change", render);
+hardware.addEventListener("change", () => { neutral.value = ""; render(); });
+time1.addEventListener("change", render);
+time2.addEventListener("change", render);
+curve.addEventListener("change", render);
 render();

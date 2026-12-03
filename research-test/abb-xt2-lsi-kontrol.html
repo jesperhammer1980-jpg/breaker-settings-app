@@ -11,21 +11,26 @@
     .warning{border-left:4px solid #ffbd70;background:#322719;padding:12px;color:#ffe0b0}
     .controls{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
     label{display:grid;gap:5px;font-weight:bold}select{font:inherit;color:#fff;background:#1a3037;border:1px solid #71949a;padding:8px;min-width:170px}
-    svg{width:100%;height:auto;display:block;margin:14px 0;background:#e2e8e4}
+    .panel-scroll{overflow-x:auto;border:1px solid #71949a;overscroll-behavior-x:contain}
+    svg{width:100%;min-width:850px;height:auto;display:block;background:#e2e8e4}
     a{color:#8edfc4}.summary{color:#c6d8d8}button{font:inherit}
     @media(max-width:600px){main{padding:12px}.controls label{width:100%}select{width:100%}}
   </style>
 </head>
 <body><main>
   <h1>Intern prototype: ABB XT2 Ekip Dip LSI 4P</h1>
-  <p class="warning"><strong>Ikke en fysisk indstillingsanvisning.</strong> Produktrevision, t1, t2, I²t og OFF-koder er ikke fuldt verificeret. Tomme kontakter betyder ukendt stilling.</p>
+  <p class="warning"><strong>Ikke en fysisk indstillingsanvisning.</strong> Produktrevision, I²t og OFF-koder er ikke fuldt verificeret. Tomme kontakter betyder ukendt stilling.</p>
   <p>Faseeksempel: I1 0,8 × In, I2 3 × In og I3 7 × In. Prototypen er isoleret fra BreakerSettings og ændrer ingen faseindstillinger.</p>
   <div class="controls">
+    <label>Hardwarevariant <select id="hardware"><option value="">Vælg faktisk hardware</option><option value="dip">Ekip Dip med fysisk neutral (undersøgelse)</option><option value="electronic">Ældre Ekip LSI: elektronisk neutral (undersøgelse)</option></select></label>
     <label>In <select id="rating"><option value="100">100 A</option><option value="63">63 A (neutralregel under 100 A)</option></select></label>
     <label>Neutralbeskyttelse <select id="neutral"><option value="">Vælg faktisk neutralindstilling</option><option value="off">OFF</option><option value="on50">ON / 50 %</option><option value="on100">ON / 100 %</option></select></label>
+    <label>t1 <select id="time1"><option value="">Ikke valgt</option><option value="3">3 s</option><option value="12">12 s</option><option value="36">36 s</option><option value="60">60 s</option></select></label>
+    <label>t2 <select id="time2"><option value="">Ikke valgt</option><option value="0.05">0,05 s</option><option value="0.1">0,1 s</option><option value="0.2">0,2 s</option><option value="0.4">0,4 s</option></select></label>
+    <label>Kurve <select id="curve"><option value="">Ikke valgt</option><option value="on">I²t ON</option><option value="off">I²t OFF (retning uafklaret)</option></select></label>
   </div>
   <p class="summary" id="status" role="status"></p>
-  <svg id="panel" viewBox="0 0 1000 260" role="img" aria-labelledby="panelTitle panelDesc"><title id="panelTitle">Ufuldstændig XT2 LSI-frontprototype</title><desc id="panelDesc">Ikke en fysisk indstillingsanvisning. Ukendte kontaktpositioner efterlades tomme.</desc></svg>
+  <div class="panel-scroll" role="region" tabindex="0" aria-label="Prototype af kontaktpanel, kan panoreres vandret"><svg id="panel" viewBox="0 0 1000 260" role="img" aria-labelledby="panelTitle panelDesc"><title id="panelTitle">Ufuldstændig XT2 LSI-frontprototype</title><desc id="panelDesc">Ikke en fysisk indstillingsanvisning. Ukendte kontaktpositioner efterlades tomme.</desc></svg></div>
   <p>Neutral ON/100 % er ABB's fabriksstandard, ikke et antaget aktuelt valg. Ved In under 100 A er neutralindstillingen fast 100 %; den fysiske position af den anden kontakt vises ikke automatisk.</p>
   <p><a href="abb-xt2-lsi-contact-audit.md">Kontakttabel</a> · <a href="abb-xt2-lsi-verification.md">Verifikationsrapport</a> · <a href="https://library.e.abb.com/public/10de90d3f23f480e9047a6f477d88ed0/1SDH000721R0510.pdf" target="_blank" rel="noopener noreferrer">ABB original, diagram 3–8</a></p>
   <script src="abb-xt2-lsi-kontrol.js"></script>
