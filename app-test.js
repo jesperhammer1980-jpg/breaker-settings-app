@@ -3274,142 +3274,39 @@ function documentationMissingForCurrentSelection() {
   return missing;
 }
 
-const ABB_DIP_GRAPHIC_LAYOUTS = {
-  "Ekip Dip LS/I": {
-    frames: ["XT2", "XT4", "XT5", "XT6"],
-    lBase: 0.4,
-    lParts: [0.04, 0.08, 0.16, 0.32],
-    shortParts: [1, 1.5, 2, 5.5],
-    source: "ABB Ekip Dip LS/I front-panel diagram",
-  },
-  "Ekip Dip LSI": {
-    frames: ["XT2", "XT4"],
-    lBase: 0.4,
-    lParts: [0.02, 0.04, 0.08, 0.16, 0.32],
-    shortParts: [1, 1.5, 2, 5.5],
-    source: "ABB XT2-XT4 Ekip DIP LSI-LSIG manual",
-  },
-  "Ekip Dip LSIG": {
-    frames: ["XT2", "XT4"],
-    lBase: 0.4,
-    lParts: [0.02, 0.04, 0.08, 0.16, 0.32],
-    shortParts: [1, 1.5, 2, 5.5],
-    earthParts: [0.2, 0.25, 0.55],
-    source: "ABB XT2-XT4 Ekip DIP LSI-LSIG manual",
-  },
-};
-function dipSwitchStates(value, base, parts) {
-  const target = Number(value) - Number(base || 0);
-  if (!Number.isFinite(target)) return null;
-  const limit = 1 << parts.length;
-  for (let mask = 0; mask < limit; mask += 1) {
-    const sum = parts.reduce(
-      (total, part, index) => total + (mask & (1 << index) ? part : 0),
-      0,
-    );
-    if (Math.abs(sum - target) <= 0.000001)
-      return parts.map((_, index) => Boolean(mask & (1 << index)));
-  }
-  return null;
-}
-function dipBankHtml(title, parts, states, detail) {
-  if (!states) return "";
-  return `<section class="dipBank"><h4>${title}</h4><div class="dipSwitches">${parts
-    .map(
-      (part, index) => `<div class="dipSwitch ${states[index] ? "on" : "off"}"><span>${fmt(part)}</span><b>${states[index] ? "ON" : "OFF"}</b></div>`,
-    )
-    .join("")}</div><p>${detail}</p></section>`;
-}
-function dipSelectorHtml(label, value, detail) {
-  if (value === undefined || value === null || value === "") return "";
-  return `<section class="dipBank dipSelector"><h4>${label}</h4><p><strong>${value}</strong><br>${detail}</p></section>`;
-}
-function abbDipText(value, inA, label, base = "In") {
-  if (value === "OFF") return `${label}: OFF`;
-  return `${label}: ${fmt(value)} × ${base} = ${fmtA(Number(value) * inA)}`;
-}
-function renderDipSwitchGuide({ s, f, r, inA, ir, selectedTr, siMode, i2Dip, i3Dip, selectedTsd, earthFault }) {
+function renderDipSwitchGuide({ s, f, r }) {
   const el = document.getElementById("dipSwitchGuide");
   if (!el) return;
-  const isAbbDip = s.brand === "ABB" && r && r.physicalDipThresholds;
-  el.classList.toggle("hidden", !isAbbDip);
-  if (!isAbbDip) {
-    el.innerHTML = "";
-    return;
-  }
-  const layout = ABB_DIP_GRAPHIC_LAYOUTS[r.name];
-  const selectionIssues = documentationMissingForCurrentSelection();
-  const summary = [];
-  if (ir && !ir.error && !ir.verify)
-    summary.push(`I1: ${fmt(ir.factor)} × In = ${fmtA(ir.value)}`);
-  if (selectedTr !== undefined && selectedTr !== null) summary.push(`t1: ${fmt(selectedTr)} s`);
-  if (r.shortCircuitSelector) summary.push(`S/I: ${siMode || "ikke valgt"}`);
-  if (i2Dip) summary.push(abbDipText(i2Dip.choice === "OFF" ? "OFF" : i2Dip.factor, inA, "I2", r.isdBase === "In" ? "In" : "I1"));
-  if (selectedTsd && i2Dip && i2Dip.choice !== "OFF") summary.push(`t2: ${selectedTsd.label}`);
-  if (i3Dip) summary.push(abbDipText(i3Dip.choice === "OFF" ? "OFF" : i3Dip.factor, inA, "I3"));
-  if (earthFault) {
-    summary.push(abbDipText(earthFault.choice === "OFF" ? "OFF" : earthFault.choice, inA, "I4"));
-    if (earthFault.choice && earthFault.choice !== "OFF" && earthFault.selectedTime)
-      summary.push(`t4: ${earthFault.selectedTime.label}`);
-  }
-  if (!layout || !layout.frames.includes(f.frame) || selectionIssues.length) {
-    const reason = selectionIssues.length
-      ? "Vælg eller ret de påkrævede indstillinger, før DIP-positioner vises."
-      : "DIP-switch-layout ikke verificeret for denne relævariant.";
-    el.innerHTML = `<h3>ABB DIP-switches</h3><p class="dipStatus">${reason}</p><p class="dipSummary">${summary.join("<br>") || "Ingen komplet indstilling valgt."}</p>`;
-    return;
-  }
-  const banks = [];
-  const lStates = dipSwitchStates(ir.factor, layout.lBase, layout.lParts);
-  banks.push(dipBankHtml("I1", layout.lParts, lStates, `I1 = ${fmt(layout.lBase)} + Σ = ${fmt(ir.factor)} × In = ${fmtA(ir.value)}`));
-  banks.push(
-    dipSelectorHtml(
-      "t1",
-      `${fmt(selectedTr)} s`,
-      "Dokumenteret værdi; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
-    ),
-  );
-  if (r.shortCircuitSelector)
-    banks.push(
-      dipSelectorHtml(
-        "S/I",
-        siMode,
-        "Dokumenteret funktionsvalg; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
-      ),
-    );
-  if (i2Dip) {
-    const active = i2Dip.choice !== "OFF";
-    banks.push(dipBankHtml("I2", layout.shortParts, active ? dipSwitchStates(i2Dip.factor, 0, layout.shortParts) : layout.shortParts.map(() => false), active ? `I2 = ${fmt(i2Dip.factor)} × ${r.isdBase === "In" ? "In" : "I1"}` : "I2 = OFF"));
-    if (active && selectedTsd)
-      banks.push(
-        dipSelectorHtml(
-          "t2",
-          selectedTsd.label,
-          "Dokumenteret værdi; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
-        ),
-      );
-  }
-  if (i3Dip) {
-    const active = i3Dip.choice !== "OFF";
-    banks.push(dipBankHtml("I3", layout.shortParts, active ? dipSwitchStates(i3Dip.factor, 0, layout.shortParts) : layout.shortParts.map(() => false), active ? `I3 = ${fmt(i3Dip.factor)} × In = ${fmtA(i3Dip.factor * inA)}` : "I3 = OFF"));
-  }
-  if (earthFault && layout.earthParts) {
-    const active = earthFault.choice !== "OFF";
-    banks.push(dipBankHtml("I4", layout.earthParts, active ? dipSwitchStates(Number(earthFault.choice), 0, layout.earthParts) : layout.earthParts.map(() => false), active ? `I4 = ${fmt(earthFault.choice)} × In` : "I4 = OFF"));
-    if (active && earthFault.selectedTime)
-      banks.push(
-        dipSelectorHtml(
-          "t4",
-          earthFault.selectedTime.label,
-          "Dokumenteret værdi; den konkrete kontaktretning er ikke verificeret og illustreres ikke.",
-        ),
-      );
-  }
-  if (banks.some((bank) => !bank)) {
-    el.innerHTML = `<h3>ABB DIP-switches</h3><p class="dipStatus">DIP-switch-layout ikke verificeret for denne relævariant.</p><p class="dipSummary">${summary.join("<br>")}</p>`;
-    return;
-  }
-  el.innerHTML = `<h3>ABB DIP-switches</h3><p class="dipSource">${layout.source}; ON/OFF er beregnet af ABBs dokumenterede additive switchværdier.</p><div class="dipGrid">${banks.join("")}</div><p class="dipSummary">${summary.join("<br>")}</p>`;
+  const active = s.brand === "ABB" && r && r.physicalDipThresholds;
+  el.classList.toggle("hidden", !active);
+  el.replaceChildren();
+  if (!active) return;
+
+  const heading = document.createElement("h3");
+  heading.textContent = `ABB ${r.name} – fysisk indstilling`;
+  const frame = document.createElement("p");
+  frame.textContent = `Frame: ${f.frame}`;
+  const notice = document.createElement("p");
+  notice.className = "dipStatus";
+  notice.textContent =
+    "Fysiske switch-positioner er ikke fuldt verificeret. Kontrollér alle indstillinger mod ABBs diagram for den konkrete relævariant.";
+  const summary = document.createElement("pre");
+  summary.className = "dipSummary";
+  summary.textContent = document.getElementById("output").textContent
+    .split("\n")
+    .filter((line) => /^(I1|t1|S\/I DIP-switch|I2|t2|I3|G|I4|t4):/.test(line))
+    .join("\n");
+  const exact = ["XT2", "XT4"].includes(f.frame) && /Ekip Dip LSI|Ekip Dip LSIG/.test(r.name);
+  const link = document.createElement("a");
+  link.href = exact
+    ? "https://library.e.abb.com/public/10de90d3f23f480e9047a6f477d88ed0/1SDH000721R0510.pdf"
+    : "https://library.e.abb.com/public/946efedf6071472681c39488ef6b2f12/1SDC210100D0206_Tmax%20XT_IEC_EN_08_2024.pdf";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = exact
+    ? "ABB 1SDH000721R0510: Ekip Dip LSI/LSIG, diagram 3–8"
+    : "Åbn ABBs producentdokumentation";
+  el.append(heading, frame, notice, summary, link);
 }
 function renderDocumentationStatus() {
   const warning = document.getElementById("documentationWarning"),
@@ -6651,7 +6548,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.46-test",
+      version: "v6.47-test",
       anonymousId: anonymousId(),
       selection: selection(),
     });

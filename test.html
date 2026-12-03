@@ -53,6 +53,11 @@
     <!--
       Versionshistorik
 
+      v6.47
+      2026-12-03
+      - Misvisende DIP-grafik erstattet med beregnede tekstindstillinger og links til ABBs manualer; fuld fysisk switchmapping afventer verifikation
+      - app-test.js cache-busting opdateret til v6.47
+
       v6.46
       2026-12-03
       - ABB Ekip Dip-grafikken bruger nu den samme resolved I2/I3-faktor ved AUTO og manuelt valg som tabel og dokumentation
@@ -321,13 +326,13 @@
         font: 700 12px Arial;
       "
     >
-      TEST v6.46
+      TEST v6.47
     </div>
     <main class="app">
       <aside class="panel left">
         <h1>Breaker<span>Settings</span></h1>
         <p class="subtitle">
-          TEST v6.46 - Korrigeret ABB DIP-grafik
+          TEST v6.47 - ABB DIP-vejledning
         </p>
         <div class="testBanner">TESTSIDE - live er ikke overskrevet</div>
         <label>Fabrikat</label
@@ -468,7 +473,7 @@
         <section id="dipSwitchGuide" class="hidden" aria-live="polite"></section>
       </aside>
     </main>
-    <script src="app-test.js?v=6.46"></script>
+    <script src="app-test.js?v=6.47"></script>
     <div
       style="
         position: fixed;
@@ -484,7 +489,7 @@
         box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
       "
     >
-      TEST v6.46 - live ikke opdateret
+      TEST v6.47 - live ikke opdateret
     </div>
   </body>
 </html>

@@ -42,6 +42,8 @@ bestFineIr gælder kun relæer med dokumenteret elektronisk finjustering. Den la
 
 ## ABB Tmax XT Ekip Dip
 
+TEST v6.47 viser ikke længere switchgrafik. Fysiske positioner skal kontrolleres i ABBs originaldiagram, da den fulde mapping endnu ikke er verificeret.
+
 ABB SACE Tmax XT IEC, dokument `1SDC210100D0206`, revision 08/2024, side 3/23 og 3/25, opdeler Ekip Dip i separate fysiske relætyper. TEST-data modellerer derfor `Ekip Dip LS/I`, `Ekip Dip LSI`, `Ekip Dip LIG` og `Ekip Dip LSIG` hver for sig.
 
 - LS/I og LIG: `I1 = 0,4...1,0 x In` i trin på `0,04 x In`; `t1 = 12/36 s` og `12/48 s` på XT7.
@@ -55,7 +57,7 @@ ABB SACE Tmax XT IEC, dokument `1SDC210100D0206`, revision 08/2024, side 3/23 og
 - ABBs samme tabel dokumenterer `OFF` for I2 og I3. TEST viser OFF som fysisk DIP-valg for Ekip Dip-typerne og beholder den Ik-baserede automatiske beregning som standard for en aktiv beskyttelse. Manuelle numeriske I2/I3-valg filtreres til dokumenterede trin, der overholder den eksisterende Ik-grænse. I2 OFF skjuler t2.
 - Når I2 er OFF og I3 er aktiv, beregnes I3 mod `Ik min * 1000 * 0,8`; er både I2 og I3 aktive, bevares I3 mod `Ik max * 1000 * 0,8`. OFF har prioritet over AUTO-fejl og dokumenteres som OFF. Er begge kortslutningsfunktioner OFF eller inaktive, vises en advarsel om manglende aktiv kortslutningsbeskyttelse.
 - `Kopiér` er spærret, når den fysiske indstilling er ufuldstændig eller ugyldig: LS/I uden S/I-valg, LIG/LSIG uden I4-valg eller aktiv I4 uden t4, aktiv I2/I3 AUTO uden gyldigt producenttrin eller ingen aktiv kortslutningsbeskyttelse. Alle aktive Ir-, Isd-, Ii/I3- og ABB MIN/MED/MAX-I3-beregninger afleverer struktureret fejlstatus til samme kontrol; resultatteksten bliver ikke fortolket. Faste producentkarakteristikker og gyldige OFF-valg er komplette. `resetDipSelections()` nulstiller S/I, I2, I3, I4 og t4 ved frame-, relæ- og ratingskift, så valg ikke arves af en anden fysisk variant.
-- TEST viser en visuel DIP-vejledning under dokumentationsoutput, men kun hvor ABBs frontpaneldiagram verificerer switchbankens additive kontaktværdier: LS/I på XT2-XT6 samt LSI/LSIG på XT2-XT4. I1, I2, I3 og I4 beregnes til dokumenterede aktive/inaktive switchbidrag. Tids- og S/I-vælgere vises kun som tekst, når den konkrete kontaktretning ikke er verificeret. For andre kombinationer vises de korrekte tekstindstillinger sammen med "DIP-switch-layout ikke verificeret for denne relævariant"; appen tegner aldrig et gættet layout.
+- TEST viser beregnede tekstindstillinger og et link til ABBs dokumentation. Ingen fysisk switchretning illustreres.
 - På XT2-XT4 LSIG er I4-bankens producentverificerede additive værdier 0,20 + 0,25 + 0,55 x In. De giver kombinationerne 0,20/0,25/0,45/0,55/0,75/0,80/1,00 x In; OFF betyder ingen aktive I4-bidrag.
 - Fysiske kilder: ABB 1SDH000721R0510, side 3-6 (XT2-XT4 Ekip DIP LSI/LSIG), ABB 1SDH002011A1001, side 43 (XT5 Ekip Dip LS/I) og ABB 1SDH002012A1001, side 34 (XT6 Ekip Dip LS/I).
 
