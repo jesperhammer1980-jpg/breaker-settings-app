@@ -2,6 +2,7 @@
 
 ## 2026-12-16
 
+- Ved den foerste offentlige Vercel-browsertest blev statistik-kald ikke afskaaret. Testbesoeg og beregninger kan derfor vaere registreret i Upstash; antal kan ikke fastslaas sikkert ud fra testen. Taellere er ikke nulstillet eller manuelt korrigeret. Senere browsertests afskaerer /api/stats; lagring og API svarede normalt ved separat skrivefri GET.
 - Den faste TEST-adresse https://breaker-settings-app.vercel.app/test.html blev opdateret efter udtrykkelig godkendelse af faelles deployment. NSX100B TM-D 100 A giver Ir 70/80/90/100 A paa offentlig TEST for 3P/4P. GET /api/stats svarede HTTP 200 med vercel-kv/upstash-redis; /admin-stats svarede 200. LIVE-forside og app.js havde identiske SHA-256-vaartier foer og efter. TEST-filer revalideres af Vercel med max-age=0, must-revalidate og ETag. Den midlertidige statiske GitHub Pages-hosting er fjernet.
 - Tidligere fejlkontrol anvendte en midlertidig offentlig GitHub Pages-preview fra commit 25740eb501582caf13341836baf9f46df58c02e9; den var statisk og havde ikke et fungerende statistik-API. Den anvendes ikke laengere som offentlig TEST.
 - Foer godkendelsen: den faste TEST-adresse og LIVE delte samme production-deployment paa main; et deploy til TEST ville derfor ogsaa skifte LIVE-deployment. Ingen udskiftning blev foretaget foer saerskilt godkendelse. GET /api/stats svarede HTTP 200 med vercel-kv/upstash-redis; matrixen i projektmappen viste 130/598.
