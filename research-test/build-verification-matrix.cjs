@@ -1,0 +1,147 @@
+"use strict";
+// Inventory is generated from the app. Verification decisions below are manual.
+const fs = require("fs");
+const path = require("path");
+const { pathToFileURL } = require("url");
+const { chromium } = require("playwright-core");
+
+const fields = ["ratings","poles","Io","Ir","tr","Isd","tsd","Ii","neutral","rating_plug","physical","calculation","documentation"];
+const overrides = {
+  "ComPacT NSX|TM-D": { Io:"V", Ir: "V", tr: "V", Isd:"V", tsd:"V", Ii: "V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic 2.2": { Io:"V", Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"V", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic 2.3": { Io:"V", Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"V", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic Vigi 4.2": { Io:"V", Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"V", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic Vigi 4.3": { Io:"V", Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"V", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic 5.2 E": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"D", Ii:"D", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic 6.2 E": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"D", Ii:"D", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic Vigi 7.2 E-AL": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"D", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic 5.3 E": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"D", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic 6.3 E": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"D", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSX|MicroLogic Vigi 7.3 E": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"D", Ii:"D", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSXm|TM-D": { Io:"V", Ir:"D", tr:"D", Isd:"V", tsd:"V", Ii:"D", ratings:"D", poles:"D", neutral:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NSXm|MicroLogic 4.1": { Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "ComPacT NS|MicroLogic 2.0": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"D", rating_plug:"D", physical:"D", calculation:"D", documentation:"D", ratings:"D", poles:"D" },
+  "ComPacT NS|MicroLogic 5.0": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", physical:"D", calculation:"D", documentation:"D", ratings:"D", poles:"D" },
+  "ComPacT NS|MicroLogic 6.0": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", physical:"D", calculation:"D", documentation:"D", ratings:"D", poles:"D" },
+  "ComPacT NS|MicroLogic 7.0": { Io:"V", Ir:"D", tr:"V", Isd:"V", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", physical:"D", calculation:"D", documentation:"D", ratings:"D", poles:"D" },
+  "MasterPact MTZ|MicroLogic X": { Ir:"V", tr:"V", Isd:"D", tsd:"D", Ii:"D", neutral:"D", physical:"D", calculation:"D", documentation:"D", ratings:"D", poles:"D" },
+  "Tmax XT|TMD": { Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "Tmax XT|TMA": { Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "Tmax XT|Ekip Dip LS/I": { Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "Tmax XT|Ekip Dip LIG": { Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "Tmax XT|Ekip Dip LSI": { Ir:"V", tr:"D", Isd:"V", tsd:"V", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "Tmax XT|Ekip Dip LSIG": { Ir:"V", tr:"D", Isd:"V", tsd:"V", Ii:"V", neutral:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WA|ETU300 LSI": { Ir:"V", tr:"V", tsd:"V", Isd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WA|ETU300 LSIG": { Ir:"V", tr:"V", tsd:"V", Isd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WA|ETU600 LSI": { Ir:"D", tr:"D", Isd:"D", tsd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WA|ETU600 LSIG": { Ir:"D", tr:"D", Isd:"D", tsd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WA|ETU600 LSIG Hi-Z": { Ir:"D", tr:"D", Isd:"D", tsd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WL|ETU15B": { Ir:"D", tr:"V", Isd:"V", tsd:"V", Ii:"V", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WL|ETU25B": { Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WL|ETU27B": { Ir:"V", tr:"V", Isd:"V", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WL|ETU45B": { Ir:"V", tr:"V", Isd:"D", tsd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WL|ETU55B": { Ir:"D", tr:"D", Isd:"D", tsd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+  "3WL|ETU76B": { Ir:"D", tr:"D", Isd:"D", tsd:"D", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
+};
+const csv = (s) => '"' + String(s ?? "").replaceAll('"','""').replace(/[\r\n]+/g," ") + '"';
+const official = {
+  "ComPacT NSX|TM-D": "DOCA0187EN-04 pp.155-158, TM-D 3P/4P thermal and magnetic tables; LVPED318033EN p.78 frame/rating selection; product C104TM032/C104TM050 4P4D; https://productinfo.se.com/compactnsxuserguide/doca0187-compact-nsx-user-guide/English/BM_ComPacT_NSX_DOCA0187_0000547863.xml/%24/TPC_TMDTripUnitFor3P_4PCircuitBreakers80_250A_354b1ab7_T000227045 ; https://www.se.com/sg/en/product/C104TM032/ ; https://www.se.com/id/en/product/C104TM050/",
+  "ComPacT NSX|MicroLogic 2.2": "Schneider NSX micrologic 2.pdf p.1, Io table for 40/100/160/250 A; DOCA0140EN-03 MicroLogic 2; NNZ4765207-02 p.9; https://ckm-content.se.com/ckmContent/sfc/servlet.shepherd/document/download/069Kj00000QjGE5IAN#page=1 ; https://productinfo.se.com/compactnsxlegacyuserguide/doca0140-compact-nsx-legacy-user-guide/English/BM_CompactNSXTwin_IEC_354b1ab7_T000226647.xml/%24/TPC_MicroLogic2ElectronicTripUnits_354b1ab7_T000227053",
+  "ComPacT NSX|MicroLogic 2.3": "Schneider NSX micrologic 2.pdf p.1, Io table for 250/400/630 A; DOCA0140EN-03 MicroLogic 2; NNZ4765307-02 p.9; C4032D250 and C4032D400 compatible with NSX400/630; https://ckm-content.se.com/ckmContent/sfc/servlet.shepherd/document/download/069Kj00000QjGE5IAN#page=1 ; https://www.se.com/my/en/product/C4032D250/ ; https://eshop.se.com/sa/c4032d400-trip-unit-micrologic-2-3-compact-nsx400-630-3-poles-electronic-basic-protections-400a-rating.html",
+  "ComPacT NSX|MicroLogic Vigi 4.2": "DOCA0187EN-04 MicroLogic 4 sections; NNZ4766907-01 p.10, 100 A example; https://download.se.com/files?p_Doc_Ref=NNZ4766907&p_enDocType=Instruction+sheet#page=10 ; https://productinfo.se.com/compactnsxuserguide/doca0187-compact-nsx-user-guide/English/BM_ComPacT_NSX_DOCA0187_0000547863.xml/%24/TPC_MicroLogic4ElectronicTripUnits_354b1ab7_T000227077",
+  "ComPacT NSX|MicroLogic Vigi 4.3": "DOCA0187EN-04 MicroLogic 4 sections; NNZ4767007-01 p.9, 570 A example and neutral selector; https://download.se.com/files?p_Doc_Ref=NNZ4767007&p_enDocType=Instruction+sheet#page=9 ; https://productinfo.se.com/compactnsxuserguide/doca0187-compact-nsx-user-guide/English/BM_ComPacT_NSX_DOCA0187_0000547863.xml/%24/TPC_MicroLogic4ElectronicTripUnits_354b1ab7_T000227077",
+  "ComPacT NSXm|TM-D": "DOCA0096EN-03, p.15-16; https://media.distributordatasolutions.com/schneider_synd_rework/2024q1/documents/9f0f2b386b22f92442361d4b5edf70d91f1cf457.pdf#page=15",
+  "ComPacT NSXm|MicroLogic 4.1": "DOCA0096EN-03, pp.18-21; LVPED221001EN B-18; https://productinfo.se.com/compactnsxmlegacyuserguide/doca0096-compact-nsxm-legacy-user-guide/English/BM_GAMBIT_Compact%20NSXm%20User%20Guide_354b1ab7_T000218042.xml/%24/TPC_GAMBIT_VTNSXm_NSXmELCB_EarthLeakageProtection_354b1ab7_T000218343",
+  "MasterPact MTZ|MicroLogic X": "DOCA0102EN-12 pp.85, 107, 110, 112-114: common Ir/tr; 5/6/7 Isd/tsd/Ii; 2.0 X differs. Generic model does not identify hardware; https://productinfo.se.com/micrologicxuserguide/doca0102-micrologic-x/English/DOCA0102EN-12.pdf#page=107 ; https://productinfo.se.com/micrologicxuserguide/doca0102-micrologic-x/English/DOCA0102EN-12.pdf#page=110 ; https://productinfo.se.com/micrologicxuserguide/doca0102-micrologic-x/English/DOCA0102EN-12.pdf#page=114",
+};
+official["ComPacT NSX|TM-D"] += "; DOCA0187EN-04 Thermal-Magnetic Trip Unit Summary: no independent Io, Isd or adjustable tsd; https://productinfo.se.com/compactnsxuserguide/doca0187-compact-nsx-user-guide/English/BM_ComPacT_NSX_DOCA0187_0000547863.xml/%24/TPC_ThermalMagneticTripUnitSummary_354b1ab7_T000227044";
+official["ComPacT NSXm|TM-D"] += "; DOCA0185EN-01 Circuit Breakers: Thermal Magnetic (TM-D) Protection: no independent Io, Isd or adjustable tsd; https://productinfo.se.com/compactnsxmuserguide/doca0185-compact-nsxm-user-guide/English/DOCA0185EN-00%20ComPacT%20NSXm%20User%20Guide_0000556629.xml/%24/TPC_GAMBIT_VTNSXm_GV4_NSXmELCB_ProtecTM_D3_4PCBs_354b1ab7_T000218335";
+for (const name of ["MicroLogic 5.2 E","MicroLogic 6.2 E","MicroLogic Vigi 7.2 E-AL","MicroLogic 5.3 E","MicroLogic 6.3 E","MicroLogic Vigi 7.3 E"]) {
+  official["ComPacT NSX|" + name] = "DOCA0141EN-03 pp.54-55, 58 and 60: Ir dial, tr, Isd, tsd and Ii; https://productinfo.se.com/compactnsxlegacymicrologic_5_6_7/doca0141-compact-nsx-legacy-micrologic-5_6_7/English/DOCA0141EN-03.pdf#page=58";
+}
+for (const name of ["MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3"]) official["ComPacT NSX|" + name] += "; LVPED217032EN p.53: all Io dials and fixed Ii; https://download.se.com/files?p_Doc_Ref=LVPED217032EN&p_File_Name=LVPED217032EN.pdf&p_enDocType=Catalog#page=53";
+for (const name of ["MicroLogic 2.0", "MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"]) official["ComPacT NS|" + name] = "DOCA0217EN-00 long-time, instantaneous and short-time protection; DOCA0218EN-00 pp.59-63 (A/E): no separate Io, tr and Isd; https://productinfo.se.com/compactnsmicrologic/doca0217-compact-ns-micrologic-trip-unit-basic/English/DOCA0217EN_ComPacT%20NS_MicroLogic%20Basic_0000793890.xml/%24/MicB_Long-Time_Protection_0000631616 ; https://productinfo.se.com/compactnsmicrologic/viewer?docidentity=InstantaneousOvercurrentProtection-3E39C0AE&extension=xml&lang=en&manualidentity=DocumentTypeProductCategoryRangeNam-197CEA4A ; https://productinfo.se.com/compactnsmicrologic/doca0217-compact-ns-micrologic-trip-unit-basic/English/DOCA0217EN_ComPacT%20NS_MicroLogic%20Basic_0000793890.xml/%24/MicB_Short-Time_Protection_0000632188";
+for (const name of ["TMD", "TMA"]) official["Tmax XT|" + name] = "ABB 1SDC210100D0206 08/2024 pp.3/19-3/20, available TMD/TMA phase settings and neutral variants; https://library.e.abb.com/public/946efedf6071472681c39488ef6b2f12/1SDC210100D0206_Tmax%20XT_IEC_EN_08_2024.pdf#page=57";
+for (const name of ["MicroLogic Vigi 7.2 E-AL", "MicroLogic Vigi 7.3 E"]) official["ComPacT NSX|" + name] += "; LVPED221001EN p.58: Ir dial preset values (modelled in Io field); https://download.se.com/files?filename=Catalog&p_Doc_Ref=LVPED221001EN#page=58";
+for (const name of ["Ekip Dip LS/I", "Ekip Dip LIG", "Ekip Dip LSI", "Ekip Dip LSIG"]) official["Tmax XT|" + name] = "ABB 1SDC210100D0206 08/2024 p.3/25 (PDF p.63): I1, t1, I2, t2 and I3 per frame; I4/t4 outside the 13-field matrix; XT6 630 A t1 remains unknown; https://library.e.abb.com/public/946efedf6071472681c39488ef6b2f12/1SDC210100D0206_Tmax%20XT_IEC_EN_08_2024.pdf#page=63";
+for (const name of ["ETU300 LSI", "ETU300 LSIG", "ETU600 LSI", "ETU600 LSIG", "ETU600 LSIG Hi-Z"]) official["3WA|" + name] = "Siemens 3WA1 Equipment Manual 92310000002-08, p.80 (ETU300), pp.107-108 (ETU600): physical selector and electronic settings, Icw/Ics caps, neutral and ground fault; https://cache.industry.siemens.com/dl/files/061/109763061/att_1161596/v2/MAN_92310000002-08_en_en-US.pdf#page=81 ; https://cache.industry.siemens.com/dl/files/061/109763061/att_1161596/v2/MAN_92310000002-08_en_en-US.pdf#page=108";
+for (const name of ["ETU15B", "ETU25B", "ETU27B", "ETU45B", "ETU55B", "ETU76B"]) official["3WL|" + name] = "Siemens 3WL 3ZX1812-0WL00-0AN4 pp.9-22--9-23 (PDF pp.107-108) and Siemens 3WL 3ZW1012-0WL11-0AB1 pp.8-21--8-23: overload and short-circuit parameters; ETU15B older revision has fewer Ir settings, fixed Ii for 25B/27B is a bound rather than exact; https://support.industry.siemens.com/cs/attachments/8912465/92399955174-06_online_202302071301137953.pdf#page=107 ; https://support.industry.siemens.com/cs/attachments/109761064/OI_92399965174-04_de-en_202302071511043002.pdf#page=92";
+official["ComPacT NSX|MicroLogic Vigi 7.2 E-AL"] += "; DOCA0188EN-03 p.12: AL is alarm without trip; https://download.se.com/files?p_Doc_Ref=DOCA0188EN&p_enDocType=User+guide#page=12";
+official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; Schneider substitution and technical guide 2021 p.9: 570 A on NSX630; https://se.my.site.com/ckmContent/sfc/servlet.shepherd/document/download/069Kj00000Vmn0nIAB#page=19 ; product https://www.se.com/ng/en/product/C63N47E570/";
+(async () => {
+  const browser = await chromium.launch({executablePath:"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",headless:true});
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(path.resolve("test.html")).href);
+    const data = await page.evaluate(() => DATA);
+    const entries = [];
+    const combinations = [];
+    for (const series of data) for (const relay of series.relays) {
+      const key = series.series + "|" + relay.name;
+      const state = Object.fromEntries(fields.map(f => [f, overrides[key]?.[f] || "A"]));
+      const source = official[key] || relay.sourceNote || "";
+      const links = (series.docs || []).map(x => x[1]).join(" | ");
+      let n = 0;
+      for (const frame of series.frames.filter(f => !relay.frames || relay.frames.includes(f.frame))) {
+        const ratings = relay.ratingsByFrame?.[frame.frame] || frame.ratings || [];
+        for (const rating of ratings) for (const poles of frame.poles || []) {
+          combinations.push([series.brand,series.series,relay.name,frame.frame,rating,poles,...fields.map(f=>state[f]),source,links]);
+          n++;
+        }
+      }
+      entries.push({brand:series.brand,series:series.series,name:relay.name,n,state,source,links});
+    }
+    const verified = entries.reduce((sum,e)=>sum+fields.filter(f=>e.state[f]==="V").length,0);
+    const total = entries.length * fields.length;
+    const summary = [
+      "# Verifikationsmatrix: TEST",
+      "",
+      "Genereret inventar, ikke en attest for sikkerhed eller installations-egnethed.",
+      "",
+      "**V** = parameter kontrolleret mod primaerkilde for den specificerede afgraensning; **D** = delvist undersoegt eller kendt hul; **A** = afventer undersoegelse, herunder om parameteren overhovedet findes. Eksisterende sourceNote er ikke i sig selv bevis for verifikation. 'V' betyder ikke, at hele relaeet, neutralvariant eller den konkrete installation er verificeret.",
+      "",
+      "Naevner: én raekke pr. unik serie/relaetype og 13 kontrolfelter pr. raekke, ogsaa hvor funktionens anvendelighed endnu ikke er afklaret. Tallene er derfor en konservativ status for kontrolfelter, ikke en procentdel af individuelt fysisk verificerede traek, ratings eller installationer.",
+      "",
+      `- Helt verificerede relae-typer: 0/${entries.length} (0 %); fuld status kraever alle relevante felter og alle kombinationer.`,
+      `- Dokumenteret V i kontrolfelter: ${verified}/${total} (${(verified/total*100).toFixed(2)} %); D og A er ikke taelt som verificeret.`,
+      `- Mulige kombinationer som vist af appens datamodel: ${combinations.length}; dette er ikke bevis for at de alle findes fysisk.`,
+      "- Kombinationslisten og kildehenvisninger findes i [CSV-matrixen](VERIFIKATIONSMATRIX-TEST-kombinationer.csv).",
+      "",
+      "V-felter er afgraenset til NSX TM-D Ir/tr/Ii; NSX MicroLogic 2.2/2.3 og Vigi 4.2/4.3 Io/Ir/tr/Isd/fast tsd-karakteristik/Ii/neutral; NSX MicroLogic 5/6/7 drejeknap (registreret under Io), tr/Isd og Ii hvor alle viste ratings er dokumenteret; samt NSXm MicroLogic 4.1 Ir/tr/Isd/fast tsd-karakteristik/Ii. Drejeknappens status omfatter ikke Ir-keypad. For andre relaeer er Io, rating plugs, udfoerelsesspecifikke betingelser og hele systemets beregnings- og dokumentationsforloeb ikke regnet som fuldt verificeret alene ved disse kilder.",
+      "For ComPacT NS MicroLogic 2.0/5.0/6.0/7.0 betyder Io=V, at en separat Io-funktion ikke findes; tr og Isd er kontrolleret. 2.0 har momentan funktion kaldet Isd og ingen separat Ii eller justerbar tsd; 5/6/7 har tsd-trin ved 10 x Ir. Ii for 5/6/7 er D fordi OFF ikke er modelleret og basic- og A/E-varianter har forskellige trin. Rating-plug OFF er ikke understøttet.",
+      "For ABB Tmax XT TMD/TMA vedroerer Ir og Ii de 57 aktuelt modellerede phaseindstillinger I1 og I3 i ABB-tabellen. tr er en fast termisk karakteristik, og separat S/tsd findes ikke; neutral, tilgaengelige frame-/produktvarianter og hele beregningsforloebet er fortsat D.",
+      "For Schneider NSX og NSXm TM-D angiver Io/Isd/tsd=V, at separate saadanne indstillinger ikke findes; den faste magnetiske karakteristik er ikke en justerbar tidsforsinkelse. Andre felter for NSXm TM-D forbliver uafklarede.",
+      "For ABB Tmax XT Ekip Dip afgraenses V til de dokumenterede I1/I2/t2/I3-vaerdier og fravaer af I2/t2 paa LIG; t1 er delvist for LSI/LSIG pga. XT6 630 A. G/I4/t4 indgaar ikke selvstaendigt i de 13 felter, og neutral, fysisk variant og tilgaengelighed er ikke faerdigverificeret.",
+      "For Siemens 3WA ETU300 er kun Ir/tr/tsd verificeret; OFF og produktabhaengige Icw/Ics-graenser mangler for Isd/Ii. ETU600s udvidede e.SET, kurve og referencepunkt er ikke fuldt modelleret. Neutral/G/produkt er uafklaret; Kopiér er spaerret for alle fem 3WA-relaetyper.",
+      "For Siemens 3WL er V afgraenset til de faelles dokumenterede ETU15/25/27/45-indstillingsfelter; ETU15 Ir er D pga. versionsforskelle. ETU25/27 Ii er en nedre graense og ikke en praecis vaerdi. ETU45 OFF/Ics-graense og 55/76 elektroniske intervaller er uafklarede; Kopiér er spaerret.",
+      "For MasterPact MTZ MicroLogic X omfatter V kun de faelles Ir- og tr-vaerdier. Isd/tsd/Ii i appen er 5/6/7-vaerdier og gaelder ikke generisk 2.0 X; model, oevrige funktioner og neutral er ikke identificeret. Kopiér er spaerret.",
+      "",
+      "| Fabrikat | Serie | Relæ | Kombinationer | " + fields.join(" | ") + " |",
+      "|---|---|---|---:|" + fields.map(()=>"---").join("|") + "|",
+      ...entries.map(e => "| "+[e.brand,e.series,e.name,e.n,...fields.map(f=>e.state[f])].join(" | ")+" |"),
+      "",
+      "## Kilder og status",
+      ...entries.map(e=>`- **${e.brand} / ${e.series} / ${e.name}**: ${e.source || "Ingen kildehenvisning registreret"}. ${e.links ? "Seriens dokumentlink: "+e.links : ""} ${official[e.series+"|"+e.name] ? "" : "Kildehenvisningen er overtaget fra databasen, ikke genverificeret i denne matrix; praecist sidetal er ofte ikke registreret."}`),
+      "",
+      "## Aabne forhold",
+      "- NSXm TM-D: producenten beskriver et justerbart omraade; om det er trinloest, og om ikke-maerkede mellempositioner kan indstilles repeterbart, er ikke dokumenteret. Fire 160 A-tal er skalamaerker, ikke en bevist udtoemmende trintabel.",
+      "- NSXm 4P: neutralvalget er ikke identificeret af appen. Kopiér er spaerret; fysisk neutralvariant skal fastlaegges.",
+      "- NSX MicroLogic 2.2/2.3: 4P-neutralvaelger OFF / N/2 / N er dokumenteret i NNZ4765207-02 og NNZ4765307-02 side 9; TEST kraever eksplicit valg og beregner fasebaserede neutralvaerdier. Den officielle MicroLogic 2-Io-tabel dokumenterer alle aktuelt viste Io-skalaer, men fuld kontrol af tilgaengelige frame/rating-kombinationer mangler.",
+      "- NSX TM-D 4P: 3D og 4D er forskellige konkrete produktvarianter. Den installerede udfoerelse kan ikke identificeres alene ved valget 4P; Kopiér spaerres, indtil neutralbeskyttelsen kan angives dokumenteret.",
+      "- ABB Tmax XT TMD/TMA 4P: ABB angiver forskellige neutraludfoerelser; appen kan ikke identificere den monterede variant. Neutral er uafklaret, og Kopiér spaerres. 57 modellerede fasekombinationer er sammenholdt med ABB 1SDC210100D0206 s.3/19-3/20.",
+      "- NSXm MicroLogic 4.1: Type A/AC skal udtrykkeligt vaelges; 30 mA giver 0 ms. ABB/Siemens er ikke blanketverificeret af denne kontrol. For NSXm AC 500 mA er der modstrid mellem DOCA0096EN-02 og LVPED221001EN s. B-14; appen viser kun deres faelles vaerdier, indtil hardwarevariant er afklaret.",
+      "- NSX MicroLogic Vigi 4.3: NSX630 har 570 A frem for 630 A; Io-trin og fast Ii 6900 A er dokumenteret i LVPED217032EN side 53. Indbygget fejlstroemsindstilling skal udtrykkeligt vaelges.",
+      "- NSX MicroLogic Vigi 7.3 E: NSX630 har 570 A, jf. Schneider teknisk guide s. 9 og C63N47E570. Ii-graensen for 570 A afventer afklaring pga. modstridende kilder; Kopiér spaerres. Vigi 7.2 E-AL er kun en fejlstroemsalarm uden automatisk udkobling, DOCA0188EN-03 s. 12.",
+      "- ComPacT NS MicroLogic: den monterede rating-plug skal bekraeftes; OFF-plug er ikke modelleret. Neutral for 4P, Ig/tg for 6.0 samt fejlstroem og ekstern sensor for 7.0 er ikke modelleret og spaerrer Kopiér. 5.0/6.0-varianten er ikke identificeret, saa dens fulde Ii/OFF-opsætning spaerrer Kopiér.",
+      "- Konkret modstrid for Vigi 7.3 E 570 A: Schneider LVPED221001EN s. 58 angiver 12 x In, mens Schneiders produktdatablad C6347E570 af 14. marts 2023 s. 1 angiver 11 x In. Katalog: https://download.se.com/files?filename=Catalog&p_Doc_Ref=LVPED221001EN#page=58 ; produktdatablad: https://www.bpx.co.uk/dbdocument/157433/C6347E570_Datasheet.pdf#page=1 . Version/hardware eller anden forklaring er ikke verificeret.",
+      "- NSX MicroLogic 5/6/7: 4P-neutral er ikke modelleret, og MicroLogic 6 Ig/tg er ikke modelleret; Kopiér spaerres i disse tilfaelde. Ii 40 A har dokumenteret omraade, men praecis trinangivelse mangler i den gennemgaaede Ii-tabel. Ir-finjustering for 40/160 A er ikke faerdigmodelleret. tsd-referencepunkt skal stadig efterproeves.",
+      "- 20 A NSXm TM-D er ikke fundet i den anvendte producenttabel. Oevrige mellemmaerker og konkrete billeder mangler for 16-125 A.",
+      "- Eksisterende 4P, rating plugs, jordfejl, fast karakteristik og RCD maa ikke opfattes som verificeret paa grundlag af en generel seriekilde.",
+      "- Der er endnu ikke udfoert en primaerkilderevision af alle fabrikanter og parametre; afventende status betyder ikke, at data er konstateret forkerte.",
+    ].join("\n");
+    const header = ["brand","series","relay","frame","rating_A","poles",...fields,"source_note_or_verified_source","series_documents"];
+    fs.writeFileSync("VERIFIKATIONSMATRIX-TEST.md", summary+"\n");
+    fs.writeFileSync("VERIFIKATIONSMATRIX-TEST-kombinationer.csv", [header,...combinations].map(row=>row.map(csv).join(",")).join("\n")+"\n");
+    console.log(JSON.stringify({relayTypes:entries.length,fields:total,verifiedFields:verified,combinations:combinations.length}));
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});
