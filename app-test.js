@@ -69,21 +69,32 @@ const SCHNEIDER_NSX_MICROLOGIC_IO = {
 const SCHNEIDER_NSX_MICROLOGIC_IR = [
   0.9, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 1,
 ];
+const SCHNEIDER_NSX_TMD_IR = Object.fromEntries(
+  Object.entries({
+    16: [11, 13, 14, 16], 25: [18, 20, 23, 25], 32: [22, 26, 29, 32],
+    40: [28, 32, 36, 40], 50: [35, 40, 45, 50], 63: [44, 50, 57, 63],
+    80: [56, 64, 72, 80], 100: [70, 80, 90, 100],
+    125: [88, 100, 113, 125], 160: [112, 128, 144, 160],
+    200: [140, 160, 180, 200], 250: [175, 200, 225, 250],
+  }).map(([rating, values]) => [rating, values.map((value) => value / Number(rating))]),
+);
 // MicroLogic 2 has frame-specific physical Io dial positions. Do not reuse the
 // later MicroLogic 5/6/7 keypad model here: its Ir adjustment is mechanical.
 const SCHNEIDER_NSX_MICROLOGIC_2_IO = settingsByRow(
   [
-    { frame: "NSX100", inA: 40, values: [16, 18, 20, 23, 25, 28, 32, 36, 40] },
+    { frame: "NSX100", inA: 40, values: [18, 20, 23, 25, 28, 32, 36, 40] },
     { frame: "NSX100", inA: 100, values: [40, 45, 50, 55, 63, 70, 80, 90, 100] },
-    { frame: "NSX160", inA: 40, values: [16, 18, 20, 23, 25, 28, 32, 36, 40] },
+    { frame: "NSX160", inA: 40, values: [18, 20, 23, 25, 28, 32, 36, 40] },
     { frame: "NSX160", inA: 100, values: [40, 45, 50, 55, 63, 70, 80, 90, 100] },
     { frame: "NSX160", inA: 160, values: [63, 70, 80, 90, 100, 110, 125, 150, 160] },
-    { frame: "NSX250", inA: 40, values: [16, 18, 20, 23, 25, 28, 32, 36, 40] },
+    { frame: "NSX250", inA: 40, values: [18, 20, 23, 25, 28, 32, 36, 40] },
     { frame: "NSX250", inA: 100, values: [40, 45, 50, 55, 63, 70, 80, 90, 100] },
     { frame: "NSX250", inA: 160, values: [63, 70, 80, 90, 100, 110, 125, 150, 160] },
     { frame: "NSX250", inA: 250, values: [100, 110, 125, 140, 160, 175, 200, 225, 250] },
     { frame: "NSX400", inA: 250, values: [70, 100, 125, 140, 160, 175, 200, 225, 250] },
     { frame: "NSX400", inA: 400, values: [160, 180, 200, 230, 250, 280, 320, 360, 400] },
+    { frame: "NSX630", inA: 250, values: [70, 100, 125, 140, 160, 175, 200, 225, 250] },
+    { frame: "NSX630", inA: 400, values: [160, 180, 200, 230, 250, 280, 320, 360, 400] },
     { frame: "NSX630", inA: 630, values: [250, 280, 320, 350, 400, 450, 500, 570, 630] },
   ],
   (row) => ratios(row.inA, row.values),
@@ -91,9 +102,9 @@ const SCHNEIDER_NSX_MICROLOGIC_2_IO = settingsByRow(
 // MicroLogic 5/6/7 has an Ir dial preset plus keypad fine-tuning. The dial is
 // the maximum permitted Ir; the final effective Ir is selected in 1 A steps.
 const SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL = {
-  40: SCHNEIDER_NSX_MICROLOGIC_IO[40],
+  40: ratios(40, [18, 20, 23, 25, 28, 32, 36, 40]),
   100: ratios(100, [40, 45, 50, 55, 63, 70, 80, 90, 100]),
-  160: SCHNEIDER_NSX_MICROLOGIC_IO[160],
+  160: ratios(160, [63, 70, 80, 90, 100, 110, 125, 150, 160]),
   250: ratios(250, [100, 110, 125, 140, 150, 175, 200, 225, 250]),
   400: SCHNEIDER_NSX_MICROLOGIC_IO[400],
   630: SCHNEIDER_NSX_MICROLOGIC_IO[630],
@@ -103,6 +114,16 @@ const SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR = {
   250: { min: 90, step: 1 },
   400: { min: 100, step: 1 },
   630: { min: 225, step: 1 },
+};
+const SCHNEIDER_NSX_567_ISD = stepValues(1.5, 10, 0.5);
+const SCHNEIDER_NSX_567_ISD_DIAL = [1.5, 2, 3, 4, 5, 6, 7, 8, 10];
+const SCHNEIDER_NSX_567_II = {
+  40: [NOT_DOCUMENTED],
+  100: stepValues(1.5, 15, 0.5),
+  160: stepValues(1.5, 15, 0.5),
+  250: stepValues(1.5, 12, 0.5),
+  400: stepValues(1.5, 12, 0.5),
+  630: stepValues(1.5, 11, 0.5),
 };
 const SCHNEIDER_NSXM_MICROLOGIC_41_IR = {
   25: ratios(25, [10, 11, 12, 14, 16, 18, 20, 22, 25]),
@@ -119,6 +140,7 @@ const SCHNEIDER_NSXM_MICROLOGIC_41_II = {
 const SCHNEIDER_NSX_VIGI_SENS = {
   default: ["30 mA", "100 mA", "300 mA", "500 mA", "1 A", "3 A", "5 A", "OFF"],
   400: ["300 mA", "500 mA", "1 A", "3 A", "5 A", "10 A", "OFF"],
+  570: ["300 mA", "500 mA", "1 A", "3 A", "5 A", "10 A", "OFF"],
   630: ["300 mA", "500 mA", "1 A", "3 A", "5 A", "10 A", "OFF"],
 };
 const SCHNEIDER_NSX_VIGI_DELAY = ["0 ms", "60 ms", "150 ms", "500 ms", "1 s"];
@@ -162,6 +184,7 @@ const SCHNEIDER_TSD_10IR = {
     ["0,1 s", "0,2 s", "0,3 s", "0,4 s"],
   ),
 };
+const SCHNEIDER_NSX_567_TSD = { ...SCHNEIDER_TSD_10IR, reference: "" };
 
 const ABB_DIP_L = [
   0.4, 0.42, 0.45, 0.47, 0.5, 0.52, 0.55, 0.57, 0.6, 0.62, 0.65, 0.67,
@@ -807,24 +830,11 @@ const SIEMENS_3VA_ETU6_TSD = {
   ),
 };
 
-const SIEMENS_3WL_ETU15_IR = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 1];
+const SIEMENS_3WL_ETU15_IR = [0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const SIEMENS_3WL_ETU25_IR = [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 0.9, 1];
 const SIEMENS_3WL_ETU25_ISD = [1.25, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12];
 const SIEMENS_3WL_ETU45_TR = [2, 3.5, 5.5, 8, 10, 14, 17, 21, 25, 30];
 const SIEMENS_3WL_ETU45_II = [1.5, 2.2, 3, 4, 6, 8, 10, 12];
-const SIEMENS_3WL_ETU25_II_FIXED = {
-  630: "12600A",
-  800: "16000A",
-  1000: "20000A",
-  1250: "25000A",
-  1600: "32000A",
-  2000: "40000A",
-  2500: "50000A",
-  3200: "50000A",
-  4000: "50000A",
-  5000: "50000A",
-  6300: "50000A",
-};
 const SIEMENS_3VA_RCD820_SENS = ["0,03 ... 30 A (10 trin)"];
 const SIEMENS_3VA_RCD820_TYPES = ["A (0,03-10 A)", "AC (30 A)"];
 const SIEMENS_3VA_RCD820_DELAY = ["0 ... 10000 ms (10 trin)"];
@@ -841,7 +851,7 @@ const SIEMENS_3WA_ETU600_II = [1.5, 2, 3, 4, 6, 8, 10, 12, 15];
 const SIEMENS_3WA_ETU300_TSD = {
   adjustable: true,
   summary: "I0t/I²t: 0,08/0,15/0,22/0,3/0,4 s",
-  reference: "direkte tsd-indstilling",
+  reference: "8 x Ir",
   options: tsdCurveOptions(
     ["0,08 s", "0,15 s", "0,22 s", "0,3 s", "0,4 s"],
     ["0,08 s", "0,15 s", "0,22 s", "0,3 s", "0,4 s"],
@@ -852,7 +862,7 @@ const SIEMENS_3WA_ETU300_TSD = {
 const SIEMENS_3WA_ETU600_TSD = {
   adjustable: true,
   summary: "I²t OFF: 0,08/0,15/0,22/0,3/0,4 s; I²t ON: 0,1/0,2/0,3/0,4 s",
-  reference: "direkte tsd-indstilling",
+  reference: "I²t-reference 6-12 x Ir; faktisk valg ikke modelleret",
   options: tsdCurveOptions(
     ["0,08 s", "0,15 s", "0,22 s", "0,3 s", "0,4 s"],
     ["0,1 s", "0,2 s", "0,3 s", "0,4 s"],
@@ -865,7 +875,7 @@ const SIEMENS_3WL_ETU25_TSD = {
   summary: "0/20(M)/100/200/300/400 ms",
   reference: "direkte tsd-indstilling",
   options: ["0 ms", "20 ms (M)", "100 ms", "200 ms", "300 ms", "400 ms"].map((time) =>
-    tsdOption(time, "fast delay"),
+    tsdOption(time, time.includes("(M)") ? "motorfunktion, ikke selektiv tidsforsinkelse" : "fast delay"),
   ),
 };
 const SIEMENS_3WL_ETU45_TSD = {
@@ -877,7 +887,8 @@ const SIEMENS_3WL_ETU45_TSD = {
     ["100 ms", "200 ms", "300 ms", "400 ms"],
     "fast delay",
     SIEMENS_TSD_INVERSE_CURVE,
-  ),
+  ).map((option) => option.label.startsWith("20 ms (M)")
+    ? tsdOption("20 ms (M)", "motorfunktion, ikke selektiv tidsforsinkelse") : option),
 };
 const SIEMENS_3WL_ETU76_TSD = {
   adjustable: true,
@@ -888,7 +899,8 @@ const SIEMENS_3WL_ETU76_TSD = {
     stepValues(100, 400, 5).map(msText),
     "fast delay",
     SIEMENS_TSD_INVERSE_CURVE,
-  ),
+  ).map((option) => option.label.startsWith("20 ms (M)")
+    ? tsdOption("20 ms (M)", "motorfunktion, ikke selektiv tidsforsinkelse") : option),
 };
 const SIEMENS_3WA_RATINGS_BY_FRAME = {
   "3WA11 Size 1": [250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500],
@@ -918,7 +930,7 @@ const DATA = [
           ["R", 200],
         ],
         poles: ["3P", "4P"],
-        ratings: [16, 25, 40, 63, 80, 100],
+        ratings: [16, 25, 32, 40, 50, 63, 80, 100],
       },
       {
         frame: "NSX160",
@@ -931,7 +943,7 @@ const DATA = [
           ["L", 150],
         ],
         poles: ["3P", "4P"],
-        ratings: [40, 63, 80, 100, 125, 160],
+        ratings: [32, 40, 50, 63, 80, 100, 125, 160],
       },
       {
         frame: "NSX250",
@@ -979,23 +991,25 @@ const DATA = [
         name: "TM-D",
         frames: ["NSX100", "NSX160", "NSX250"],
         ratingsByFrame: {
-          NSX100: [16, 25, 40, 63, 80, 100],
-          NSX160: [40, 63, 80, 100, 125, 160],
-          NSX250: [200, 250],
+          NSX100: [16, 25, 32, 40, 50, 63, 80, 100],
+          NSX160: [32, 40, 50, 63, 80, 100, 125, 160],
+          NSX250: [100, 160, 200, 250],
         },
-        ir: [1],
-        trFixed: "15s",
+        ir: SCHNEIDER_NSX_TMD_IR,
+        irAmpDisplay: true,
+        trFixed: "15s ved 6 × Ir (ikke indstillelig)",
+        ii: { 200: [5, 6, 7, 8, 9, 10], 250: [5, 6, 7, 8, 9, 10] },
         imByRating: {
           16: "190A",
           25: "300A",
+          32: "400A",
           40: "500A",
+          50: "500A",
           63: "500A",
           80: "640A",
           100: "800A",
           125: "1250A",
           160: "1250A",
-          200: "5-10xIn",
-          250: "5-10xIn",
         },
         sourceNote:
           "Schneider Electric ComPacT NSX User Guide DOCA0187EN-03, TM-D thermal-magnetic trip unit tables for 3P/4P circuit breakers up to 63 A and from 80 A to 250 A: Ir, fixed tr and Ii/Im values verified.",
@@ -1018,20 +1032,22 @@ const DATA = [
       },
       {
         name: "MicroLogic Vigi 4.2",
+        excludedClasses: ["R", "HB1", "HB2", "K"],
         frames: ["NSX100", "NSX160", "NSX250"],
         ratingsByFrame: {
           NSX100: [100],
           NSX160: [100, 160],
           NSX250: [100, 160, 250],
         },
-        io: SCHNEIDER_NSX_MICROLOGIC_IO,
+        io: { ...SCHNEIDER_NSX_MICROLOGIC_IO, 100: ratios(100, [40, 45, 50, 55, 63, 70, 80, 90, 100]), 160: ratios(160, [63, 70, 80, 90, 100, 110, 125, 150, 160]) },
         ir: SCHNEIDER_NSX_MICROLOGIC_IR,
         trFixed: "16s ved 6 x Ir (ikke indstillelig)",
-        isd: ["1,5 ... 10 x Ir"],
+        isd: [1.5, 2, 3, 4, 5, 6, 7, 8, 10],
         iiByRating: { 100: "1500A", 160: "2400A", 250: "3000A" },
         residualCurrent: {
           kind: "integrated",
           device: "MicroLogic Vigi 4.2",
+          instantAt30mA: true,
           sensitivities: SCHNEIDER_NSX_VIGI_SENS,
           types: ["A"],
           delays: SCHNEIDER_NSX_VIGI_DELAY,
@@ -1039,7 +1055,7 @@ const DATA = [
             "Schneider Electric ComPacT NSX User Guide DOCA0187EN-03, MicroLogic 4 earth-leakage settings: I\\u0394n pickup values by rating and time-delay values verified.",
         },
         sourceNote:
-          "Schneider Electric ComPacT NSX User Guide DOCA0187EN-03, MicroLogic 4 electronic trip units: Io/Ir, fixed tr, Isd range and fixed Ii values verified. Schneider Electric ComPacT NSX MicroLogic 5/6/7 User Guide DOCA0188EN-03 identifies MicroLogic Vigi 4.2 as NSX100/160/250 distribution trip unit.",
+          "Schneider Electric LVPED217032EN p. 53 and DOCA0187EN-04: MicroLogic Vigi 4.2 Io/Ir, fixed tr, Isd and Ii. NNZ4766907-01 p. 10 documents neutral settings.",
       },
       {
         name: "MicroLogic 5.2 E",
@@ -1050,12 +1066,14 @@ const DATA = [
           NSX250: [40, 100, 160, 250],
         },
         io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
-        ir: SCHNEIDER_NSX_MICROLOGIC_IR,
+        ir: [1],
+        irDialPreset: true,
         irFine: SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR,
-        tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
-        isd: [1.5, 2, 3, 4, 5, 6, 8, 10],
-        tsd: SCHNEIDER_TSD_10IR,
-        ii: [1.5, 2, 3, 4, 6, 8, 10, 12, 15],
+        tr: [0.5, 1, 2, 4, 8, 16],
+        isd: SCHNEIDER_NSX_567_ISD,
+        isdDial: SCHNEIDER_NSX_567_ISD_DIAL,
+        tsd: SCHNEIDER_NSX_567_TSD,
+        ii: SCHNEIDER_NSX_567_II,
         sourceNote:
           "Schneider Electric ComPacT NSX MicroLogic 5/6/7 Electronic Trip Units User Guide DOCA0141EN-03, Long-Time, Short-Time and Instantaneous protection setting tables: Io/Ir, tr, Isd and Ii values verified.",
       },
@@ -1068,33 +1086,38 @@ const DATA = [
           NSX250: [40, 100, 160, 250],
         },
         io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
-        ir: SCHNEIDER_NSX_MICROLOGIC_IR,
+        ir: [1],
+        irDialPreset: true,
         irFine: SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR,
-        tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
-        isd: [1.5, 2, 3, 4, 5, 6, 8, 10],
-        tsd: SCHNEIDER_TSD_10IR,
-        ii: [1.5, 2, 3, 4, 6, 8, 10, 12, 15],
+        tr: [0.5, 1, 2, 4, 8, 16],
+        isd: SCHNEIDER_NSX_567_ISD,
+        tsd: SCHNEIDER_NSX_567_TSD,
+        ii: SCHNEIDER_NSX_567_II,
         sourceNote:
           "Schneider Electric ComPacT NSX MicroLogic 5/6/7 Electronic Trip Units User Guide DOCA0141EN-03, Long-Time, Short-Time and Instantaneous protection setting tables: Io/Ir, tr, Isd and Ii values verified.",
       },
       {
         name: "MicroLogic Vigi 7.2 E-AL",
+        excludedClasses: ["R", "HB1", "HB2", "K"],
         frames: ["NSX100", "NSX160", "NSX250"],
         ratingsByFrame: {
           NSX100: [100],
           NSX160: [100, 160],
           NSX250: [100, 160, 250],
         },
-        io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
-        ir: SCHNEIDER_NSX_MICROLOGIC_IR,
+        io: { ...SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL, 250: ratios(250, [100, 110, 125, 140, 160, 175, 200, 225, 250]) },
+        ir: [1],
+        irDialPreset: true,
         irFine: SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR,
-        tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
-        isd: [1.5, 2, 3, 4, 5, 6, 8, 10],
-        tsd: SCHNEIDER_TSD_10IR,
-        ii: [1.5, 2, 3, 4, 6, 8, 10, 12, 15],
+        tr: [0.5, 1, 2, 4, 8, 16],
+        isd: SCHNEIDER_NSX_567_ISD,
+        tsd: SCHNEIDER_NSX_567_TSD,
+        ii: SCHNEIDER_NSX_567_II,
         residualCurrent: {
           kind: "integrated",
           device: "MicroLogic Vigi 7.2 E-AL",
+          alarmOnly: true,
+          instantAt30mA: true,
           sensitivities: SCHNEIDER_NSX_VIGI_SENS,
           types: ["A"],
           delays: SCHNEIDER_NSX_VIGI_DELAY,
@@ -1107,27 +1130,29 @@ const DATA = [
       {
         name: "MicroLogic 2.3",
         frames: ["NSX400", "NSX630"],
-        ratingsByFrame: { NSX400: [250, 400], NSX630: [630] },
+        ratingsByFrame: { NSX400: [250, 400], NSX630: [250, 400, 630] },
         io: SCHNEIDER_NSX_MICROLOGIC_2_IO,
         ir: SCHNEIDER_NSX_MICROLOGIC_IR,
         trFixed: "16 s (fast, ved 6 × Ir)",
         isd: [1.5, 2, 3, 4, 5, 6, 7, 8, 10],
         iiByRating: { 250: "3000A", 400: "4800A", 630: "6930A" },
         sourceNote:
-          "Schneider Electric ComPacT NSX User Guide DOCA0187EN-04 and Schneider MicroLogic 2 dial tables: frame/rating-specific Io positions, Ir factors 0.90-1.00, fixed 16 s long-time point, Isd 1.5-10 x Ir including 7 x Ir, 20/80 ms short-time behavior and fixed Ii values verified. Product references C4032D250/C4032D400 apply to NSX400; C6332D630 applies to NSX630.",
+          "Schneider Electric DOCA0187EN-04 and MicroLogic 2 dial tables: Io, Ir, fixed tr, Isd and Ii. Product references C4032D250/C4032D400 apply to NSX400 and NSX630; C6332D630 applies to NSX630.",
       },
       {
         name: "MicroLogic Vigi 4.3",
+        excludedClasses: ["R", "HB1", "HB2", "K"],
         frames: ["NSX400", "NSX630"],
-        ratingsByFrame: { NSX400: [400], NSX630: [630] },
-        io: SCHNEIDER_NSX_MICROLOGIC_IO,
+        ratingsByFrame: { NSX400: [400], NSX630: [570] },
+        io: { ...SCHNEIDER_NSX_MICROLOGIC_IO, 570: ratios(570, [250, 280, 320, 350, 400, 450, 500, 570]) },
         ir: SCHNEIDER_NSX_MICROLOGIC_IR,
         trFixed: "16s ved 6 x Ir (ikke indstillelig)",
-        isd: ["1,5 ... 10 x Ir"],
-        iiByRating: { 400: "4800A", 630: "6930A" },
+        isd: [1.5, 2, 3, 4, 5, 6, 7, 8, 10],
+        iiByRating: { 400: "4800A", 570: "6900A" },
         residualCurrent: {
           kind: "integrated",
           device: "MicroLogic Vigi 4.3",
+          instantAt30mA: true,
           sensitivities: SCHNEIDER_NSX_VIGI_SENS,
           types: ["A"],
           delays: SCHNEIDER_NSX_VIGI_DELAY,
@@ -1135,36 +1160,41 @@ const DATA = [
             "Schneider Electric ComPacT NSX User Guide DOCA0187EN-03, MicroLogic 4 earth-leakage settings: I\\u0394n pickup values by rating and time-delay values verified.",
         },
         sourceNote:
-          "Schneider Electric ComPacT NSX User Guide DOCA0187EN-03, MicroLogic 4 electronic trip units: Io/Ir, fixed tr, Isd range and fixed Ii values verified. Schneider Electric ComPacT NSX MicroLogic 5/6/7 User Guide DOCA0188EN-03 identifies MicroLogic Vigi 4.3 as NSX400/630 distribution trip unit.",
+          "Schneider Electric LVPED217032EN p. 53 and instruction NNZ4767007-01 p. 9: MicroLogic 4.3 has a 570 A setting limit on NSX630 and fixed Ii 6900 A.",
       },
       {
         name: "MicroLogic 5.3 E",
         frames: ["NSX400", "NSX630"],
         ratingsByFrame: { NSX400: [400], NSX630: [630] },
         io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
-        ir: SCHNEIDER_NSX_MICROLOGIC_IR,
+        ir: [1],
+        irDialPreset: true,
         irFine: SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR,
-        tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
-        isd: [1.5, 2, 3, 4, 5, 6, 8, 10],
-        tsd: SCHNEIDER_TSD_10IR,
-        ii: [1.5, 2, 3, 4, 6, 8, 10, 12],
+        tr: [0.5, 1, 2, 4, 8, 16],
+        isd: SCHNEIDER_NSX_567_ISD,
+        isdDial: SCHNEIDER_NSX_567_ISD_DIAL,
+        tsd: SCHNEIDER_NSX_567_TSD,
+        ii: SCHNEIDER_NSX_567_II,
         sourceNote:
           "Schneider Electric ComPacT NSX MicroLogic 5/6/7 User Guide DOCA0188EN-03: MicroLogic 5/6/7 Ir uses dial presets plus 1 A keypad fine-tuning. For 400 A the documented minimum is 100 A; for 630 A it is 225 A.",
       },
       {
         name: "MicroLogic Vigi 7.3 E",
+        excludedClasses: ["R", "HB1", "HB2", "K"],
         frames: ["NSX400", "NSX630"],
-        ratingsByFrame: { NSX400: [400], NSX630: [630] },
-        io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
-        ir: SCHNEIDER_NSX_MICROLOGIC_IR,
-        irFine: SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR,
-        tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
-        isd: [1.5, 2, 3, 4, 5, 6, 8, 10],
-        tsd: SCHNEIDER_TSD_10IR,
-        ii: [1.5, 2, 3, 4, 6, 8, 10, 12],
+        ratingsByFrame: { NSX400: [400], NSX630: [570] },
+        io: { ...SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL, 570: ratios(570, [250, 280, 320, 350, 400, 450, 500, 570]) },
+        ir: [1],
+        irDialPreset: true,
+        irFine: { ...SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR, 570: { min: 225, step: 1 } },
+        tr: [0.5, 1, 2, 4, 8, 16],
+        isd: SCHNEIDER_NSX_567_ISD,
+        tsd: SCHNEIDER_NSX_567_TSD,
+        ii: { ...SCHNEIDER_NSX_567_II, 570: [NOT_DOCUMENTED] },
         residualCurrent: {
           kind: "integrated",
           device: "MicroLogic Vigi 7.3 E",
+          instantAt30mA: true,
           sensitivities: SCHNEIDER_NSX_VIGI_SENS,
           types: ["A"],
           delays: SCHNEIDER_NSX_VIGI_DELAY,
@@ -1172,19 +1202,20 @@ const DATA = [
             "Schneider Electric ComPacT NSX MicroLogic 5/6/7 User Guide DOCA0188EN-03, MicroLogic 7 earth-leakage settings: I\\u0394n pickup values by rating and time-delay values verified.",
         },
         sourceNote:
-          "Schneider Electric ComPacT NSX MicroLogic 5/6/7 Electronic Trip Units User Guide DOCA0141EN-03/DOCA0188EN-03, distribution MicroLogic Vigi 7.3 E and protection setting tables: Io/Ir, tr, Isd and Ii verified.",
+          "Schneider Electric ComPacT NSX technical guide, p. 9, and product C63N47E570: MicroLogic Vigi 7.3 E on NSX630 is 570 A. The 570 A Ii upper limit needs variant-specific verification.",
       },
       {
         name: "MicroLogic 6.3 E",
         frames: ["NSX400", "NSX630"],
         ratingsByFrame: { NSX400: [400], NSX630: [630] },
         io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
-        ir: SCHNEIDER_NSX_MICROLOGIC_IR,
+        ir: [1],
+        irDialPreset: true,
         irFine: SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR,
-        tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
-        isd: [1.5, 2, 3, 4, 5, 6, 8, 10],
-        tsd: SCHNEIDER_TSD_10IR,
-        ii: [1.5, 2, 3, 4, 6, 8, 10, 12],
+        tr: [0.5, 1, 2, 4, 8, 16],
+        isd: SCHNEIDER_NSX_567_ISD,
+        tsd: SCHNEIDER_NSX_567_TSD,
+        ii: SCHNEIDER_NSX_567_II,
         sourceNote:
           "Schneider Electric ComPacT NSX MicroLogic 5/6/7 Electronic Trip Units User Guide DOCA0141EN-03, Long-Time, Short-Time and Instantaneous protection setting tables: Io/Ir, tr, Isd and Ii values verified.",
       },
@@ -1192,7 +1223,7 @@ const DATA = [
     rcdModules: [
       {
         kind: "module",
-        device: "VigiPacT Add-on",
+        device: "VigiPacT Add-on (standardskala, ikke RSA)",
         frames: ["NSX100", "NSX160", "NSX250", "NSX400", "NSX630"],
         relayNames: [
           "TM-D",
@@ -1206,6 +1237,8 @@ const DATA = [
         excludedClasses: ["R", "HB1", "HB2", "K"],
         sensitivities: SCHNEIDER_NSX_VIGIPACT_SENS,
         types: ["A"],
+        typeBySensitivity: { "10 A": "AC", "30 A": "AC" },
+        instantAt30mA: true,
         delays: SCHNEIDER_NSX_VIGIPACT_DELAY,
         sourceNote:
           "Schneider Electric ComPacT NSX User Guide DOCA0187EN-03, VigiPacT Add-on: installable on NSX100-630 with magnetic, thermal-magnetic or MicroLogic 2/5/6 trip units, not with R/HB1/HB2/K performance; pickup and delay settings verified.",
@@ -1256,15 +1289,18 @@ const DATA = [
     ],
     relays: [
       {
-        name: "TM-D / TM-G",
+        name: "TM-D",
         ratingsByFrame: {
           NSXm63: [16, 20, 25, 32, 40, 50, 63],
           NSXm160: [80, 100, 125, 160],
         },
         ir: {
-          default: ["0,7 ... 1 x In"],
+          default: [0.7, 1],
+          160: [0.7, 0.8, 0.9, 1],
           20: [NOT_DOCUMENTED],
         },
+        irAmpDisplay: true,
+        irRangeNeedsVerification: true,
         tr: {
           default: ["Ikke indstillelig (fast termisk kurve)"],
           20: [NOT_DOCUMENTED],
@@ -1283,7 +1319,7 @@ const DATA = [
           160: "1250A",
         },
         sourceNote:
-          "Schneider Electric ComPact NSXm Legacy User Guide DOCA0096EN-02, Circuit Breakers: Thermal Magnetic (TM-D) Protection: Ir is adjustable from 0.7 to 1 x In, tr is non-adjustable, and Ii fixed values are listed by rating. The official NSXm table lists 16, 25, 32, 40, 50, 63, 80, 100, 125, and 160 A; 20 A is therefore marked Ikke dokumenteret af producent. Schneider Electric ComPacT NSX User Guide DOCA0187 thermal-magnetic summary confirms tr is non-adjustable for TM-D and TM-G.",
+          "Schneider Electric ComPacT NSXm User Guide DOCA0096EN-03 p.15: Ir adjustable 0.7 to 1 x In; illustrated 160 A scale markings 112, 128, 144 and 160 A. Other intermediate scale positions require verification. tr is non-adjustable; Ii fixed values are listed by rating. 20 A is not listed.",
       },
       {
         name: "MicroLogic 4.1",
@@ -1293,19 +1329,23 @@ const DATA = [
         },
         ir: SCHNEIDER_NSXM_MICROLOGIC_41_IR,
         trFixed: "8s ved 6 x Ir (ikke indstillelig)",
-        isd: ["1,5 ... 10 x Ir"],
+        isd: [1.5, 2, 3, 4, 5, 6, 7, 8, 10],
         iiByRating: SCHNEIDER_NSXM_MICROLOGIC_41_II,
         residualCurrent: {
           kind: "integrated",
           device: "ComPacT NSXm MicroLogic 4.1",
-          sensitivities: SCHNEIDER_NSXM_RCD_SENS,
-          types: ["A"],
+          types: ["Vælg fysisk type", "A", "AC"],
+          sensitivityByType: {
+            A: SCHNEIDER_NSXM_RCD_SENS,
+            AC: ["30 mA", "100 mA", "300 mA", "1 A", "3 A", "5 A"],
+          },
+          instantAt30mA: true,
           delays: SCHNEIDER_NSXM_RCD_DELAY,
           sourceNote:
             "Schneider Electric ComPacT NSXm User Guide DOCA0185/DOCA0096, earth-leakage circuit-breaker settings: I\\u0394n pickup and time-delay values verified.",
         },
         sourceNote:
-          "Schneider Electric ComPacT NSXm User Guide DOCA0185EN-01, Earth-Leakage Circuit Breakers: preset Ir values by rating, fixed tr values, Isd range and fixed Ii values verified. Schneider Electric LVPED318033EN page A-210 identifies upstream ComPacT NSXm MicroLogic 4.1.",
+          "Schneider Electric ComPacT NSXm User Guide DOCA0185EN-01, Earth-Leakage Circuit Breakers: preset Ir values by rating, fixed tr values and fixed Ii values verified. Schneider Electric LVPED221001EN, B-18, MicroLogic Vigi 4.1 S0 table: Isd dial settings 1.5, 2, 3, 4, 5, 6, 7, 8 and 10 x Ir.",
       },
     ],
     docs: [
@@ -1408,11 +1448,12 @@ const DATA = [
     relays: [
       {
         name: "MicroLogic 2.0",
+        instantaneousIsd: true,
         ir: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 1],
         tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
         isd: [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10],
         sourceNote:
-          "Schneider Electric ComPacT NS MicroLogic guide DOCA0217EN, MicroLogic 2.0 protection setting tables: Ir, tr and Isd values verified; instantaneous protection is not available for MicroLogic 2.0 and is therefore not displayed.",
+          "Schneider Electric DOCA0217EN-00 p.20: MicroLogic 2.0 Isd is instantaneous protection, not an adjustable short-time delay; a separate Ii adjustment is not present.",
       },
       {
         name: "MicroLogic 5.0",
@@ -1520,10 +1561,10 @@ const DATA = [
       {
         name: "MicroLogic X",
         ir: SCHNEIDER_MTZ_MICROLOGIC_X_IR_QUICK,
-        tr: [0.5, 1, 2, 4, 8, 12, 16, 20, 24],
-        isd: [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10],
+        tr: stepValues(0.5, 24, 0.5),
+        isd: stepValues(1.5, 10, 0.5),
         tsd: SCHNEIDER_TSD_10IR,
-        ii: [2, 3, 4, 6, 8, 10, 12, 15],
+        ii: stepValues(2, 15, 0.5),
         residualCurrent: {
           kind: "integrated",
           device: "MicroLogic 7.0 X med ekstern rektangulaer sensor",
@@ -2592,35 +2633,38 @@ const DATA = [
         ii: [2, 3, 4, 5, 6, 7, 8],
         functions: ["L", "I"],
         sourceNote:
-          "Siemens 3WL Air Circuit Breakers catalog 10/2014, function overview page 35: ETU15B L/tr/I steps verified; ETU15B cannot be used with Size III.",
+          "Siemens 3WL operating instructions: ETU15B Ir dial differs across documented revisions; only common settings shown until the physical revision is identified. tr and Ii settings verified; ETU15B cannot be used with Size III.",
       },
       {
         name: "ETU25B",
         ir: SIEMENS_3WL_ETU25_IR,
         trFixed: "10s fixed at 6 x IR",
         isd: SIEMENS_3WL_ETU25_ISD,
+        isdBase: "In",
         tsd: SIEMENS_3WL_ETU25_TSD,
-        iiByRating: SIEMENS_3WL_ETU25_II_FIXED,
+        ii: ["Fast Ii ≥ 20 × In, maks. 50 kA; præcis tærskel ikke dokumenteret"],
         functions: ["L", "S", "I"],
         sourceNote:
-          "Siemens 3WL Air Circuit Breakers catalog 10/2014, function overview page 35: ETU25B L/tr/S/I fixed threshold verified.",
+          "Siemens 3WL operating instructions: ETU25B Isd is relative to In; fixed Ii is specified as at least 20 x In with max. 50 kA, not as an exact threshold.",
       },
       {
         name: "ETU27B",
         ir: SIEMENS_3WL_ETU25_IR,
         trFixed: "10s fixed at 6 x IR",
         isd: SIEMENS_3WL_ETU25_ISD,
+        isdBase: "In",
         tsd: SIEMENS_3WL_ETU25_TSD,
-        iiByRating: SIEMENS_3WL_ETU25_II_FIXED,
+        ii: ["Fast Ii ≥ 20 × In, maks. 50 kA; præcis tærskel ikke dokumenteret"],
         functions: ["L", "N", "S", "I", "G"],
         sourceNote:
-          "Siemens 3WL Air Circuit Breakers catalog 10/2014, function overview page 35: ETU27B L/tr/S/I fixed threshold, N and G verified.",
+          "Siemens 3WL operating instructions: ETU27B Isd is relative to In; fixed Ii is specified as at least 20 x In with max. 50 kA, not as an exact threshold. N and G require separate settings.",
       },
       {
         name: "ETU45B",
         ir: SIEMENS_3WL_ETU25_IR,
         tr: SIEMENS_3WL_ETU45_TR,
         isd: SIEMENS_3WL_ETU25_ISD,
+        isdBase: "In",
         tsd: SIEMENS_3WL_ETU45_TSD,
         ii: SIEMENS_3WL_ETU45_II,
         functions: ["L", "N", "S", "I", "G optional"],
@@ -2745,7 +2789,8 @@ function relayDisplayRank(relay) {
 function relays() {
   const f = F().frame;
   return S()
-    .relays.filter((r) => !r.frames || r.frames.includes(f))
+    .relays.filter((r) => (!r.frames || r.frames.includes(f)) &&
+      (!r.excludedClasses || !r.excludedClasses.includes(C()[0])))
     .map((relay, index) => ({ relay, index }))
     .sort((a, b) => {
       const rank = relayDisplayRank(a.relay) - relayDisplayRank(b.relay);
@@ -3266,6 +3311,39 @@ function resetDipSelections() {
 function documentationMissingForCurrentSelection() {
   const r = R();
   const missing = [...(st.documentationIssues || [])];
+  if (S().series === "MasterPact MTZ" && r.name === "MicroLogic X")
+    missing.push("MicroLogic X-variant og dens fulde beskyttelsesfunktioner er ikke identificeret.");
+  if (S().brand === "Siemens" && S().series === "3WA")
+    missing.push("3WA Icw/Ics-graenser og fulde beskyttelsesindstillinger er ikke identificeret.");
+  if (S().brand === "Siemens" && S().series === "3WL")
+    missing.push("3WL udløserversion, neutral/G og fulde produktgrænser er ikke afklaret.");
+  if (S().series === "ComPacT NSXm" && P() === "4P")
+    missing.push("Neutralbeskyttelse for NSXm 4P er ikke identificeret.");
+  if (S().series === "ComPacT NSXm" && r.name === "MicroLogic 4.1" &&
+      (!st.rcdEnabled || st.rcdDevice !== 0 || st.rcdType === 0))
+    missing.push("Vælg den fysiske fejlstrømstype A eller AC og dens indstillinger.");
+  if (S().series === "ComPacT NSX" && r.name === "TM-D" && P() === "4P")
+    missing.push("Neutralbeskyttelse for NSX TM-D 4P er ikke identificeret.");
+  if (S().brand === "ABB" && S().series === "Tmax XT" && ["TMD", "TMA"].includes(r.name) && P() === "4P")
+    missing.push("Neutralbeskyttelse for ABB TMD/TMA 4P er ikke identificeret.");
+  if (S().series === "ComPacT NSX" && r.irDialPreset && P() === "4P")
+    missing.push("Neutralbeskyttelse for MicroLogic 5/6/7 4P er ikke modelleret.");
+  if (S().series === "ComPacT NSX" && /^MicroLogic 6\./.test(r.name))
+    missing.push("Ig/tg jordfejlsbeskyttelse er ikke modelleret.");
+  if (S().series === "ComPacT NS" && !nsPlugConfirmation.confirmed)
+    missing.push("Bekræft den faktisk monterede rating-plug.");
+  if (S().series === "ComPacT NS" && P() === "4P")
+    missing.push("Neutralbeskyttelse for NS 4P er ikke identificeret.");
+  if (S().series === "ComPacT NS" && r.name === "MicroLogic 6.0")
+    missing.push("Ig/tg jordfejlsbeskyttelse er ikke modelleret.");
+  if (S().series === "ComPacT NS" && r.name === "MicroLogic 7.0")
+    missing.push("Fejlstrømsfunktion og ekstern sensor er ikke modelleret.");
+  if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0"].includes(r.name))
+    missing.push("Ii-trin og OFF afhænger af den ikke identificerede MicroLogic-variant.");
+  if (["MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3", "MicroLogic Vigi 7.2 E-AL", "MicroLogic Vigi 7.3 E"].includes(r.name) && !st.rcdEnabled)
+    missing.push("Vælg den faktiske indstilling for den indbyggede fejlstrømsfunktion, inklusive eventuel OFF.");
+  if (r.residualCurrent?.alarmOnly && st.rcdEnabled && st.rcdDevice !== 0)
+    missing.push("Den indbyggede fejlstrømsalarm skal indstilles særskilt.");
   if (r.shortCircuitSelector && !st.siMode)
     missing.push("Vælg S eller I med S/I DIP-switchen.");
   if (r.earthFault && !st.gChoice) missing.push("Vælg I4 eller OFF.");
@@ -3275,6 +3353,22 @@ function documentationMissingForCurrentSelection() {
 }
 
 const abbXT2Panel={key:"",confirmed:false,neutral:""};
+const nsPlugConfirmation = { key: "", confirmed: false };
+const nsxNeutralState = { key: "", value: "" };
+function renderNsxNeutralControl(s, f, r, inA, poles) {
+  const panel = $("nsxNeutralPanel");
+  const choice = $("nsxNeutralChoice");
+  const eligible = s.series === "ComPacT NSX" && poles === "4P" &&
+    ["MicroLogic 2.2", "MicroLogic 2.3", "MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3"].includes(r.name);
+  const key = [s.brand, s.series, f.frame, r.name, inA, poles].join("|");
+  if (key !== nsxNeutralState.key) {
+    nsxNeutralState.key = key;
+    nsxNeutralState.value = "";
+  }
+  panel.classList.toggle("hidden", !eligible);
+  choice.value = nsxNeutralState.value;
+  return eligible ? nsxNeutralState.value : null;
+}
 function renderDipSwitchGuide({s,f,r,inA,ir,selectedTr,i2Dip,i3Dip,selectedTsd}) {
   const box=document.getElementById("dipSwitchGuide"),ctrl=document.getElementById("abbXT2PanelControls");
   if(!box||!ctrl)return;
@@ -3378,12 +3472,15 @@ function renderResidualControls(s, f, c, r, inA) {
   const supported = options.length > 0;
   const integratedSupported =
     supported && r.residualCurrent && (r.residualCurrent.kind || "integrated") === "integrated";
+  const integratedAlarm = !!r.residualCurrent?.alarmOnly;
   btn.disabled = !supported;
   btn.style.opacity = supported ? "1" : "0.45";
   btn.style.cursor = supported ? "pointer" : "not-allowed";
   btn.setAttribute("role", "switch");
   btn.setAttribute("aria-checked", supported && st.rcdEnabled ? "true" : "false");
-  btn.textContent = integratedSupported
+  btn.textContent = integratedAlarm
+    ? st.rcdEnabled ? "Fravælg fejlstrømsalarm" : "Indstil fejlstrømsalarm"
+    : integratedSupported
     ? st.rcdEnabled
       ? "Fravælg fejlstrømsbeskyttelse"
       : "Anvend fejlstrømsbeskyttelse"
@@ -3392,7 +3489,9 @@ function renderResidualControls(s, f, c, r, inA) {
       : "Tilføj fejlstrømsbeskyttelse";
   if (status) {
     status.classList.remove("hidden");
-    status.innerHTML = supported
+    status.innerHTML = integratedAlarm
+      ? `<strong>Fejlstrømsalarm</strong><br>Kun alarm, ingen automatisk udkobling ved fejlstrøm.${st.rcdEnabled ? " Indstilling valgt." : " Indstilling mangler."}`
+      : supported
       ? `<strong>Fejlstrømsbeskyttelse</strong><br>${
           st.rcdEnabled
             ? "Fejlstrømsbeskyttelse valgt til anvendelse"
@@ -3419,12 +3518,25 @@ function renderResidualControls(s, f, c, r, inA) {
     options.map((o) => o.device),
     st.rcdDevice,
   );
-  const option = options[st.rcdDevice] || options[0],
-    sensitivities = residualValues(option.sensitivities, f, inA),
-    types = residualValues(option.types, f, inA),
-    delays = residualValues(option.delays, f, inA);
-  if (st.rcdSensitivity >= sensitivities.length) st.rcdSensitivity = 0;
+  const option = options[st.rcdDevice] || options[0];
+  let types = residualValues(option.types, f, inA);
   if (st.rcdType >= types.length) st.rcdType = 0;
+  const selectedType = types[st.rcdType];
+  if (status && option.sensitivityByType && selectedType === "AC")
+    status.innerHTML += "<br>500 mA for type AC er uafklaret mellem producentkilder. Kontrollér det konkrete produktdatablad.";
+  const sensitivities = option.sensitivityByType
+    ? (option.sensitivityByType[selectedType] || [])
+    : residualValues(option.sensitivities, f, inA);
+  if (st.rcdSensitivity >= sensitivities.length) st.rcdSensitivity = 0;
+  const sensitivity = sensitivities[st.rcdSensitivity];
+  if (option.typeBySensitivity) {
+    types = [option.typeBySensitivity[sensitivity] || "A"];
+    st.rcdType = 0;
+  }
+  const delays = option.sensitivityByType && !sensitivity ? [] :
+    option.instantAt30mA && sensitivity === "OFF" ? [] :
+    option.instantAt30mA && sensitivity === "30 mA" ? ["0 ms"] :
+    residualValues(option.delays, f, inA);
   if (st.rcdDelay >= delays.length) st.rcdDelay = 0;
   setWrap("rcdSensitivityWrap", sensitivities.length > 0);
   setWrap("rcdTypeWrap", types.length > 0);
@@ -3434,8 +3546,9 @@ function renderResidualControls(s, f, c, r, inA) {
   fillIdx("rcdDelay", delays, st.rcdDelay);
   return {
     kind: option.kind || "integrated",
+    alarmOnly: !!option.alarmOnly,
     device: option.device,
-    sensitivity: sensitivities[st.rcdSensitivity],
+    sensitivity,
     type: types[st.rcdType],
     delay: delays[st.rcdDelay],
     sourceNote: option.sourceNote,
@@ -6321,15 +6434,7 @@ function nsIrOptions(s, r, bases, desired) {
   const standard = s.irSettingTypes[0];
   const stdBest = best(bases, standard.ir, desired);
   if (!stdBest || stdBest.error) return [];
-  const visible = [{ ...standard, best: stdBest }];
-  if (st.method !== "Minimum settings") {
-    for (const opt of s.irSettingTypes.slice(1)) {
-      const b = best(bases, opt.ir, desired);
-      if (!b.verify && !stdBest.verify && b.diff < stdBest.diff)
-        visible.push({ ...opt, best: b });
-    }
-  }
-  return visible;
+  return s.irSettingTypes.map(opt => ({ ...opt, best: best(bases, opt.ir, desired) }));
 }
 function nsxFineIrOptions(s, r, f, inA, bases, factors, desired) {
   if (s.brand !== "Schneider Electric" || s.series !== "ComPacT NSX") return [];
@@ -6565,7 +6670,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.50-test",
+      version: "v6.46.1-test",
       anonymousId: anonymousId(),
       selection: selection(),
     });
@@ -6681,6 +6786,18 @@ function render() {
   let irFactors = settingValues(r.ir, f, inA, [1]) || [1];
   const fineIrCfg = fineIrConfig(r.irFine, f.frame, inA);
   let ir = bestDialOrFineIr(bases, irFactors, fineIrCfg, desired);
+  if (r.irRangeNeedsVerification && irFactors.every(isN)) {
+    const min = settingAmpValue(inA * irFactors[0]);
+    const marked = irFactors.some((factor) => Math.abs(inA * factor - desired) < 0.000001);
+    if (desired > min + 0.000001 && desired < inA - 0.000001 && !marked) {
+      ir = {
+        verify: true,
+        rangeMin: min,
+        rangeMax: inA,
+        status: `Mål ${fmtA(desired)}: fysisk skalatrin ikke verificeret`,
+      };
+    }
+  }
   const mtzIrOpts = mtzIrOptions(s, r, inA, desired);
   const nsxFineIrOpts = nsxFineIrOptions(s, r, f, inA, bases, irFactors, desired);
   const irOpts = mtzIrOpts.length
@@ -6699,9 +6816,19 @@ function render() {
     if (suggested && st.irChoiceSignature !== signature) st.irSetting = suggested.id;
   }
   renderIrSettings(irOpts);
+  const plugWrap = $("nsPlugConfirmWrap"), plugConfirm = $("nsPlugConfirm");
+  const isNsPlug = s.series === "ComPacT NS" && irOpts.length > 0;
+  const plugKey = [s.brand, s.series, f.frame, r.name, inA, p, isNsPlug ? st.irSetting : ""].join("|");
+  if (plugKey !== nsPlugConfirmation.key) {
+    nsPlugConfirmation.key = plugKey;
+    nsPlugConfirmation.confirmed = false;
+  }
+  plugWrap.classList.toggle("hidden", !isNsPlug);
+  plugWrap.style.display = isNsPlug ? "block" : "none";
+  plugConfirm.checked = nsPlugConfirmation.confirmed;
   let relayPlugLabel = "";
   let irSettingMethod = "";
-  let irAmpDisplay = false;
+  let irAmpDisplay = !!r.irAmpDisplay;
   if (irOpts.length) {
     if (!irOpts.find((o) => o.id === st.irSetting)) st.irSetting = irOpts[0].id;
     const chosen = irOpts.find((o) => o.id === st.irSetting) || irOpts[0];
@@ -6747,6 +6874,7 @@ function render() {
     isdValues && isdValues.length && !i2Off
       ? ikmax * 1000 * 0.8
       : ikmin * 1000 * 0.8;
+  const nsxNeutral = renderNsxNeutralControl(s, f, r, inA, p);
   // Keep documented textual I3 data on the existing verification path; only
   // the Ekip Dip control itself requires numeric, physically selectable steps.
   const autoI3 = under(iiValues, inA, iiLimit);
@@ -6769,12 +6897,18 @@ function render() {
   const noActiveShortProtection =
     !!r.physicalDipThresholds && !shortFunctionPending && !hasActiveShortProtection;
   st.documentationIssues = [];
+  if (nsxNeutral === "") st.documentationIssues.push("Vælg faktisk neutralindstilling for NSX 4P.");
   const addCalculationError = (label, calculation) => {
     if (!calculation || !calculation.error) return;
     const issue = `Ugyldig ${label}-indstilling.`;
     if (!st.documentationIssues.includes(issue)) st.documentationIssues.push(issue);
   };
   addCalculationError(lbl.overload, ir);
+  if (ir && ir.verify) st.documentationIssues.push(`Uafklaret ${lbl.overload}-indstilling: ${ir.status || V}.`);
+  if (isdValues && isdValues.length && !isdValues.every(isN))
+    st.documentationIssues.push(`Uafklaret ${lbl.short}-indstilling: ${statusText(isdValues)}.`);
+  if (iiValues && iiValues.length && !iiValues.every(isN))
+    st.documentationIssues.push(`Uafklaret ${lbl.instant}-indstilling: ${statusText(iiValues)}.`);
   if (i2Dip && i2Dip.choice === "AUTO") addCalculationError(lbl.short, autoI2);
   if (i3Dip && i3Dip.choice === "AUTO") addCalculationError(lbl.instant, autoI3);
   const isEkipDip = s.brand === "ABB" && r.physicalDipThresholds;
@@ -6822,17 +6956,19 @@ function render() {
     out.push(`Ir setting method: ${irSettingMethod}`);
   }
   if (hasIo && !ir.verify && !ir.error && !ir.fine) {
-    rows.push(
-      `<tr><td>Io</td><td>${range(bases, ir.base, fmtA)}</td><td>${fmtA(ir.base)}</td></tr>`,
-    );
-    out.push(`Io: ${fmtA(ir.base)}`);
+    const dialLabel = r.irDialPreset ? "Ir-drejeknap" : "Io";
+    rows.push(`<tr><td>${dialLabel}</td><td>${range(bases, ir.base, fmtA)}</td><td>${fmtA(ir.base)}</td></tr>`);
+    out.push(`${dialLabel}: ${fmtA(ir.base)}`);
   } else if (hasIo && ir.verify) {
     out.push("Io: " + (ir.status || V));
   }
   const ref = hasIo ? "Io" : "In";
   if (ir.verify) {
     const status = ir.status || V;
-    rows.push(`<tr><td>${lbl.overload}</td><td>${status}</td><td>${status}</td></tr>`);
+    const available = ir.rangeMin !== undefined
+      ? `${fmtA(ir.rangeMin)} - ikke verificeret - ${fmtA(ir.rangeMax)}`
+      : status;
+    rows.push(`<tr><td>${lbl.overload}</td><td>${available}</td><td>${status}</td></tr>`);
     out.push(lbl.overload + ": " + status);
   } else if (ir.error) {
     const msg = `Ønsket indstillingsstrøm ${fmtA(desired)} er lavere end lavest mulige ${lbl.overload} ${fmtA(ir.minValue)} for valgt relæstørrelse.`;
@@ -6861,12 +6997,15 @@ function render() {
       out.push(
         `${lbl.overload}: ${fmtA(ir.value)} (keypad-finjustering, ${fmt(ir.step)} A-trin)`,
       );
-    } else if (irAmpDisplay) {
-      const ampValues = irFactors.map((factor) => Number((factor * inA).toFixed(6)));
+    } else if (irAmpDisplay || r.irDialPreset) {
+      const ampValues = r.irDialPreset ? bases : irFactors.map((factor) => Number((factor * inA).toFixed(6)));
       rows.push(
         `<tr><td>${lbl.overload}</td><td>${range(ampValues, ir.value, fmtA)}</td><td>Ir = ${fmtA(ir.value)}</td></tr>`,
       );
       out.push(`${lbl.overload}: ${fmtA(ir.value)}`);
+      if (r.irDialPreset && !fineIrCfg) {
+        out.push("Bemærk: Kun dokumenterede drejeknapsværdier er modelleret; keypad-finjustering kræver særskilt kontrol.");
+      }
     } else if (tmLSteps) {
       const selectedIndex = abbTmSelectedLIndex(ir);
       const selectedStep = tmLSteps[selectedIndex] || tmLSteps[tmLSteps.length - 1];
@@ -6937,6 +7076,13 @@ function render() {
         );
       } else {
         const factor = i2Dip && i2Dip.factor !== null ? i2Dip.factor : isd.factor;
+        if (r.isdDial) {
+          const dial = r.isdDial.find((value) => value >= factor);
+          if (dial !== undefined) {
+            rows.push(`<tr><td>Isd-drejeknap</td><td>Dokumenteret forindstilling</td><td>${fmt(dial)} × Ir</td></tr>`);
+            out.push(`Isd-drejeknap: ${fmt(dial)} × Ir`);
+          }
+        }
         const available = r.physicalDipThresholds
           ? `OFF / ${range(isdValues, factor, fmt)}`
           : range(isdValues, factor, fmt);
@@ -6950,6 +7096,10 @@ function render() {
         );
       }
     }
+  }
+  if (r.instantaneousIsd) {
+    rows.push('<tr><td>Beskyttelsesfunktion</td><td>Isd</td><td>Momentan kortslutningsbeskyttelse; ingen justerbar korttidsforsinkelse.</td></tr>');
+    out.push("Isd-funktion: Momentan kortslutningsbeskyttelse; ingen justerbar korttidsforsinkelse.");
   }
   const tsdRow =
     i2Dip && i2Dip.choice === "OFF"
@@ -7001,7 +7151,10 @@ function render() {
     }
   }
   if (r.iiByRating) {
-    const txt = settingText(ratingSetting(r.iiByRating, f, inA), inA);
+    const raw = ratingSetting(r.iiByRating, f, inA);
+    const txt = settingText(raw, inA);
+    if (!raw || raw === V || raw === NOT_DOCUMENTED || /\d\s*[-–]\s*\d/.test(String(raw)))
+      st.documentationIssues.push(`Uafklaret ${lbl.instant}-indstilling.`);
     if (txt) {
       rows.push(
         `<tr><td>${lbl.instant}</td><td>Fast/angivet</td><td>${txt}</td></tr>`,
@@ -7041,8 +7194,11 @@ function render() {
       out.push(lbl.magnetic + ": " + txt);
       instantWritten = true;
     }
-  } else if (r.imByRating) {
-    const txt = settingText(ratingSetting(r.imByRating, f, inA) || V, inA);
+  } else if (r.imByRating && !instantWritten) {
+    const raw = ratingSetting(r.imByRating, f, inA) || V;
+    const txt = settingText(raw, inA);
+    if (raw === V || raw === NOT_DOCUMENTED || /\d\s*[-–]\s*\d/.test(String(raw)))
+      st.documentationIssues.push(`Uafklaret ${lbl.magnetic}-indstilling.`);
     if (txt) {
       rows.push(
         `<tr><td>${lbl.magnetic}</td><td>Fast/angivet</td><td>${txt}</td></tr>`,
@@ -7089,7 +7245,7 @@ function render() {
     rows.push(
       `<tr><td>Fejlstrøm</td><td>${kind}</td><td>${residual.device}</td></tr>`,
     );
-    out.push("", "Fejlstrømsbeskyttelse:", `Modul eller relætype: ${residual.device}`);
+    out.push("", residual.alarmOnly ? "Fejlstrømsalarm: Ingen automatisk udkobling ved fejlstrøm." : "Fejlstrømsbeskyttelse:", `Modul eller relætype: ${residual.device}`);
     if (residual.sensitivity) {
       rows.push(
         `<tr><td>IΔn</td><td>Følsomhed</td><td>${residual.sensitivity}</td></tr>`,
@@ -7106,6 +7262,78 @@ function render() {
       );
       out.push(`Forsinkelse: ${residual.delay}`);
     }
+  }
+  if (r.residualCurrent?.alarmOnly && (!residual || !residual.alarmOnly)) {
+    rows.push("<tr><td>Fejlstrømsalarm</td><td>Integreret i relæ</td><td>Kun alarm; ingen automatisk udkobling ved fejlstrøm. Indstilling mangler.</td></tr>");
+    out.push("", "Fejlstrømsalarm: Kun alarm; ingen automatisk udkobling ved fejlstrøm. Indstilling mangler.");
+  }
+  if (nsxNeutral !== null) {
+    let detail = "Vælg faktisk neutralindstilling";
+    if (nsxNeutral === "off") detail = "OFF (4P 3D)";
+    if (nsxNeutral === "half" || nsxNeutral === "full") {
+      const factor = nsxNeutral === "half" ? 0.5 : 1;
+      const label = nsxNeutral === "half" ? "3D + N/2" : "4P 4D";
+      if (overloadOk && autoI2 && !autoI2.error && !autoI2.verify) {
+        detail = `${label}: Ir,N = ${fmtA(ir.value * factor)}; Isd,N = ${fmtA(autoI2.value * factor)}`;
+      } else {
+        detail = `${label}: faseindstillinger skal først være gyldige`;
+      }
+    }
+    rows.push(`<tr><td>Neutral</td><td>OFF / 50 % / 100 %</td><td>${detail}</td></tr>`);
+    out.push(`Neutral: ${detail}`);
+  }
+  if (s.series === "MasterPact MTZ" && r.name === "MicroLogic X") {
+    rows.push('<tr><td>Relævariant</td><td>MicroLogic X</td><td>Ikke identificeret. Isd/tsd/Ii gælder kun 5.0/6.0/7.0 X; yderligere funktioner kan mangle.</td></tr>');
+    out.push("Relævariant: Ikke identificeret. Isd/tsd/Ii gælder kun 5.0/6.0/7.0 X; yderligere funktioner kan mangle.");
+  }
+  if (s.brand === "Siemens" && s.series === "3WA") {
+    const detail = "Icw/Ics-grænser og fulde beskyttelsesindstillinger er ikke identificeret; kontrollér det konkrete produkt og parameteropsætningen.";
+    rows.push(`<tr><td>3WA kontrol</td><td>Ufuldstændig</td><td>${detail}</td></tr>`);
+    out.push(`3WA kontrol: ${detail}`);
+    if (r.name.includes("LSIG")) {
+      rows.push('<tr><td>G</td><td>Jordfejl</td><td>G-beskyttelsen er ikke modelleret som indstilling.</td></tr>');
+      out.push("G: Jordfejlsbeskyttelsen er ikke modelleret som indstilling.");
+    }
+  }
+  if (s.brand === "Siemens" && s.series === "3WL") {
+    const detail = "Udløserversion, neutral/G og produktgrænser er ikke fuldt identificeret; kontrollér det konkrete produkt.";
+    rows.push(`<tr><td>3WL kontrol</td><td>Ufuldstændig</td><td>${detail}</td></tr>`);
+    out.push(`3WL kontrol: ${detail}`);
+    if (r.name === "ETU15B")
+      out.push("ETU15B: Ir-trin afhænger af udløserversion; kontrollér relæfronten.");
+  }
+  if (s.series === "ComPacT NSXm" && p === "4P") {
+    const neutral = "Ikke afklaret: identificér neutralbeskyttelsen på den konkrete 4P-bryder.";
+    rows.push(`<tr><td>Neutral</td><td>4P-variant ikke identificeret</td><td>${neutral}</td></tr>`);
+    out.push(`Neutral: ${neutral}`);
+  }
+  if (s.series === "ComPacT NSX" && r.irDialPreset && p === "4P") {
+    rows.push('<tr><td>Neutral</td><td>4P</td><td>Ikke modelleret: kontrollér den faktiske neutralbeskyttelse.</td></tr>');
+    out.push("Neutral: Ikke modelleret; kontrollér den faktiske neutralbeskyttelse.");
+  }
+  if (s.series === "ComPacT NSX" && r.name === "TM-D" && p === "4P") {
+    rows.push('<tr><td>Neutral</td><td>4P</td><td>Ikke identificeret: kontrollér den konkrete relæudførelse.</td></tr>');
+    out.push("Neutral: Ikke identificeret; kontrollér den konkrete relæudførelse.");
+  }
+  if (s.brand === "ABB" && s.series === "Tmax XT" && ["TMD", "TMA"].includes(r.name) && p === "4P") {
+    rows.push('<tr><td>Neutral</td><td>4P</td><td>Ikke identificeret: kontrollér den konkrete relæudførelse.</td></tr>');
+    out.push("Neutral: Ikke identificeret; kontrollér den konkrete relæudførelse.");
+  }
+  if (s.series === "ComPacT NS" && p === "4P") {
+    rows.push('<tr><td>Neutral</td><td>4P</td><td>Ikke identificeret: kontrollér den konkrete neutralindstilling.</td></tr>');
+    out.push("Neutral: Ikke identificeret; kontrollér den konkrete neutralindstilling.");
+  }
+  if (s.series === "ComPacT NS" && r.name === "MicroLogic 6.0") {
+    rows.push('<tr><td>G</td><td>Jordfejl</td><td>Ig/tg er ikke modelleret.</td></tr>');
+    out.push("G: Ig/tg er ikke modelleret.");
+  }
+  if (s.series === "ComPacT NS" && r.name === "MicroLogic 7.0") {
+    rows.push('<tr><td>Fejlstrøm</td><td>Ekstern sensor</td><td>Indstillinger og sensor er ikke modelleret.</td></tr>');
+    out.push("Fejlstrøm: Indstillinger og ekstern sensor er ikke modelleret.");
+  }
+  if (s.series === "ComPacT NSX" && /^MicroLogic 6\./.test(r.name)) {
+    rows.push('<tr><td>G</td><td>Jordfejl</td><td>Ig/tg er ikke modelleret.</td></tr>');
+    out.push("G: Ig/tg er ikke modelleret; kontrollér jordfejlsbeskyttelsen.");
   }
   rows.push(`<tr><td>INC</td><td>Manuel værdi</td><td>${fmtA(inc)}</td></tr>`);
   out.push("INC: " + fmtA(inc));
@@ -7151,6 +7379,8 @@ function syncInputsForRating(inA) {
   st.inc = String(inA);
 }
 function bind() {
+  $("nsPlugConfirm").onchange = (e) => { nsPlugConfirmation.confirmed = e.target.checked; render(); };
+  $("nsxNeutralChoice").onchange = (e) => { nsxNeutralState.value = e.target.value; render(); };
   $("abbXT2Confirmed").onchange = (e) => { abbXT2Panel.confirmed = e.target.checked; render(); };
   $("abbXT2Neutral").onchange = (e) => { abbXT2Panel.neutral = e.target.value; render(); };
   $("brand").onchange = (e) => {
@@ -7179,7 +7409,14 @@ function bind() {
     render();
   };
   $("cls").onchange = (e) => {
+    const previousRelay = st.relay;
     st.cls = +e.target.value;
+    const selectedRelay = R();
+    if (st.relay !== previousRelay) {
+      st.rating = 0;
+      resetDipSelections();
+      resetResidual();
+    } else if (selectedRelay.residualCurrent?.sensitivityByType) resetResidual();
     render();
   };
   $("relay").onchange = (e) => {
@@ -7192,10 +7429,12 @@ function bind() {
   $("rating").onchange = (e) => {
     st.rating = +e.target.value;
     resetDipSelections();
+    if (R().residualCurrent?.sensitivityByType) resetResidual();
     render();
   };
   $("poles").onchange = (e) => {
     st.poles = +e.target.value;
+    if (R().residualCurrent?.sensitivityByType) resetResidual();
     render();
   };
   ["desired", "ikmin", "ikmax", "inc"].forEach((id) => {
@@ -7288,6 +7527,10 @@ function bind() {
     if (el)
       el.onchange = (e) => {
         st[rcdFields[id]] = +e.target.value;
+        if (id === "rcdType" && R().residualCurrent?.sensitivityByType) {
+          st.rcdSensitivity = 0;
+          st.rcdDelay = 0;
+        }
         if (id === "rcdDevice") {
           st.rcdSensitivity = 0;
           st.rcdType = 0;

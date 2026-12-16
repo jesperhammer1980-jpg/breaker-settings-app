@@ -59,6 +59,28 @@
     <!--
       Versionshistorik
 
+      v6.54
+      2026-12-16
+      - NSXm TM-D 160 A: Schneiders verificerede skalamærker 112, 128, 144 og 160 A.
+      - Øvrige umærkede mellemstillinger kræver fortsat verificering.
+      - app-test.js cache-busting opdateret til v6.54
+
+      v6.53
+      2026-12-16
+      - NSXm TM-D: dokumenterede Ir-endepunkter beregnes; ukendte mellemtrin spærrer Kopiér.
+      - NSX TM-D tr vises med dokumenteret referencepunkt.
+      - app-test.js cache-busting opdateret til v6.53
+
+      v6.52
+      2026-12-16
+      - Schneider NSX TM-D Ir beregnes efter producentens maerkede amperetrin.
+      - app-test.js cache-busting opdateret til v6.52
+
+      v6.51
+      2026-12-16
+      - Schneider NSXm MicroLogic 4.1 Isd beregnes ud fra producentens dokumenterede trin.
+      - app-test.js cache-busting opdateret til v6.51
+
       v6.49
       2026-12-03
       - Ekstra ABB DIP-tekstsektion skjult; fysisk XT2 LSI-front afventer fuldstændig producentverifikation
@@ -342,13 +364,13 @@
         font: 700 12px Arial;
       "
     >
-      TEST v6.50
+      TEST v6.46.1
     </div>
     <main class="app">
       <aside class="panel left">
         <h1>Breaker<span>Settings</span></h1>
         <p class="subtitle">
-          TEST v6.50 - ABB frontundersøgelse
+          TEST v6.46.1 - udviklingsversion
         </p>
         <div class="testBanner">TESTSIDE - live er ikke overskrevet</div>
         <label>Fabrikat</label
@@ -381,6 +403,15 @@
         ><select id="method">
           <option>Calculated settings</option>
           <option>Minimum settings</option></select
+        ><div id="nsxNeutralPanel" class="statsBox hidden">
+          <label for="nsxNeutralChoice">Neutralbeskyttelse</label>
+          <select id="nsxNeutralChoice">
+            <option value="">Vælg faktisk neutralindstilling</option>
+            <option value="off">4P 3D - OFF</option>
+            <option value="half">3D + N/2 - 50 %</option>
+            <option value="full">4P 4D - 100 %</option>
+          </select>
+        </div
         ><div id="trPanel" class="statsBox hidden">
           <label id="trChoiceLabel" for="trChoice">tr</label><select id="trChoice"></select>
           <div id="trInfo" style="font-size: 12px; opacity: 0.75; margin-top: 6px"></div>
@@ -419,6 +450,7 @@
         </div><div id="irSettingWrap" class="statsBox hidden">
           <h3 id="irSettingTitle">Ir setting method</h3>
           <div id="irSettings" class="plugs"></div>
+          <label id="nsPlugConfirmWrap" class="hidden" style="display:block"><input id="nsPlugConfirm" type="checkbox"> Bekræft, at den valgte rating-plug er monteret</label>
         </div
         ><button id="rcdToggle" class="mailBtn" type="button">
           Tilføj fejlstrømsbeskyttelse</button
@@ -496,7 +528,7 @@
         <section id="dipSwitchGuide" class="hidden" aria-live="polite"></section>
       </aside>
     </main>
-    <script src="app-test.js?v=6.50"></script>
+    <script src="app-test.js?v=6.46.1&build=bd084ccece74"></script>
     <div
       style="
         position: fixed;
@@ -512,7 +544,7 @@
         box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
       "
     >
-      TEST v6.50 - live ikke opdateret
+      TEST v6.46.1 - live ikke opdateret
     </div>
   </body>
 </html>
