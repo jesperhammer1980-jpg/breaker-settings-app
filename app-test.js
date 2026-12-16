@@ -2365,6 +2365,7 @@ const DATA = [
         ir: SIEMENS_3VA_ETU3_IR,
         tr: SIEMENS_3VA_ETU3_TR,
         isd: SIEMENS_3VA_ETU350_ISD,
+        isdBaseByFrame: { "3VA27 1600": "In" },
         tsd: {
           default: SIEMENS_3VA_ETU350_TSD,
           "3VA27 1600": SIEMENS_3VA27_ETU3_TSD,
@@ -2381,6 +2382,7 @@ const DATA = [
         ir: SIEMENS_3VA27_ETU3_IR,
         tr: SIEMENS_3VA27_ETU3_TR,
         isd: SIEMENS_3VA27_ETU3_ISD,
+        isdBase: "In",
         tsd: SIEMENS_3VA27_ETU3_TSD,
         ii: SIEMENS_3VA27_ETU3_II,
         functions: ["L", "S", "I", "G", "N"],
@@ -2407,6 +2409,7 @@ const DATA = [
         ir: SIEMENS_3VA_ETU6_IR,
         tr: SIEMENS_3VA_ETU6_TR,
         isd: SIEMENS_3VA_ETU6_ISD,
+        isdBase: "In",
         tsd: SIEMENS_3VA_ETU6_TSD,
         ii: SIEMENS_3VA_ETU6_II,
         functions: ["L", "S", "I", "N", "MCR", "I-NBA", "DAS", "DST"],
@@ -2419,6 +2422,7 @@ const DATA = [
         ir: SIEMENS_3VA_ETU6_IR,
         tr: SIEMENS_3VA_ETU6_TR,
         isd: SIEMENS_3VA_ETU6_ISD,
+        isdBase: "In",
         tsd: SIEMENS_3VA_ETU6_TSD,
         ii: SIEMENS_3VA_ETU6_II,
         functions: [
@@ -3317,6 +3321,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("3WA Icw/Ics-graenser og fulde beskyttelsesindstillinger er ikke identificeret.");
   if (S().brand === "Siemens" && S().series === "3WL")
     missing.push("3WL udløserversion, neutral/G og fulde produktgrænser er ikke afklaret.");
+  if (S().brand === "Siemens" && S().series === "3VA")
+    missing.push("3VA neutral, relæfunktioner og fysisk udløserversion er ikke fuldt identificeret.");
   if (S().series === "ComPacT NSXm" && P() === "4P")
     missing.push("Neutralbeskyttelse for NSXm 4P er ikke identificeret.");
   if (S().series === "ComPacT NSXm" && r.name === "MicroLogic 4.1" &&
@@ -6850,8 +6856,9 @@ function render() {
   }
   renderRelaySuggestion(s, f, r, inA, p, desired, ir);
   const overloadOk = ir && !ir.verify && !ir.error;
-  const shortBaseName = r.isdBase === "In" ? "In" : lbl.overload;
-  const shortBaseValue = r.isdBase === "In" ? inA : ir && ir.value;
+  const isdUsesIn = r.isdBase === "In" || r.isdBaseByFrame?.[f.frame] === "In";
+  const shortBaseName = isdUsesIn ? "In" : lbl.overload;
+  const shortBaseValue = isdUsesIn ? inA : ir && ir.value;
   const autoI2 =
     overloadOk && isdValues && isdValues.length && isdValues.every(isN)
       ? under(isdValues, shortBaseValue, ikmin * 1000 * 0.8)
@@ -7301,6 +7308,15 @@ function render() {
     out.push(`3WL kontrol: ${detail}`);
     if (r.name === "ETU15B")
       out.push("ETU15B: Ir-trin afhænger af udløserversion; kontrollér relæfronten.");
+  }
+  if (s.brand === "Siemens" && s.series === "3VA") {
+    const detail = "Neutral, relæfunktioner og fysisk udløserversion er ikke fuldt identificeret; kontrollér det konkrete produkt.";
+    rows.push(`<tr><td>3VA kontrol</td><td>Ufuldstændig</td><td>${detail}</td></tr>`);
+    out.push(`3VA kontrol: ${detail}`);
+    if (["ETU360 LSIG", "ETU660 LSIG"].includes(r.name)) {
+      rows.push('<tr><td>G</td><td>Jordfejl</td><td>G-beskyttelsen er ikke modelleret som indstilling.</td></tr>');
+      out.push("G: Jordfejlsbeskyttelsen er ikke modelleret som indstilling.");
+    }
   }
   if (s.series === "ComPacT NSXm" && p === "4P") {
     const neutral = "Ikke afklaret: identificér neutralbeskyttelsen på den konkrete 4P-bryder.";
