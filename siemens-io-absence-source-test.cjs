@@ -12,12 +12,12 @@ const assert=require("assert");
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));
     await page.goto(process.argv[2] || pathToFileURL(path.resolve("test.html")).href);
-    const data=await page.evaluate(()=>DATA.filter(s=>s.brand==="Siemens" && ["3WA","3WL"].includes(s.series)).map(s=>({series:s.series,relays:s.relays.map(r=>({name:r.name,hasIo:Object.hasOwn(r,"io")}))})));
-    assert.strictEqual(data.reduce((n,s)=>n+s.relays.length,0),11);
+    const data=await page.evaluate(()=>DATA.filter(s=>s.brand==="Siemens" && ["3VA","3WA","3WL"].includes(s.series)).map(s=>({series:s.series,relays:s.relays.map(r=>({name:r.name,hasIo:Object.hasOwn(r,"io")}))})));
+    assert.strictEqual(data.reduce((n,s)=>n+s.relays.length,0),17);
     assert(data.every(s=>s.relays.every(r=>!r.hasIo)));
     await page.selectOption("#brand",{label:"Siemens"});
     let count=0;
-    for (const series of ["3WA","3WL"]) {
+    for (const series of ["3VA","3WA","3WL"]) {
       await page.selectOption("#series",{label:series});
       const result=await page.evaluate(()=>{
         const change=(id,value)=>{const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event("change",{bubbles:true}));};
@@ -43,6 +43,6 @@ const assert=require("assert");
       count+=result.count;
     }
     assert.deepStrictEqual(errors,[]);
-    console.log(`Siemens 3WA/3WL standard overload has no separate Io: 11 relay types, ${count} modelled frame/rating/pole combinations: PASS`);
+    console.log(`Siemens 3VA/3WA/3WL standard overload has no separate Io: 17 relay types, ${count} modelled frame/rating/pole combinations: PASS`);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
