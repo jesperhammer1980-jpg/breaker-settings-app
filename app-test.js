@@ -1190,7 +1190,7 @@ const DATA = [
         tr: [0.5, 1, 2, 4, 8, 16],
         isd: SCHNEIDER_NSX_567_ISD,
         tsd: SCHNEIDER_NSX_567_TSD,
-        ii: { ...SCHNEIDER_NSX_567_II, 570: [NOT_DOCUMENTED] },
+        ii: { ...SCHNEIDER_NSX_567_II, 570: stepValues(1.5, 12, 0.5) },
         residualCurrent: {
           kind: "integrated",
           device: "MicroLogic Vigi 7.3 E",
@@ -1202,7 +1202,7 @@ const DATA = [
             "Schneider Electric ComPacT NSX MicroLogic 5/6/7 User Guide DOCA0188EN-03, MicroLogic 7 earth-leakage settings: I\\u0394n pickup values by rating and time-delay values verified.",
         },
         sourceNote:
-          "Schneider Electric ComPacT NSX technical guide, p. 9, and product C63N47E570: MicroLogic Vigi 7.3 E on NSX630 is 570 A. The 570 A Ii upper limit needs variant-specific verification.",
+          "Schneider Electric LVPED221001EN B-24: MicroLogic Vigi 7 E 570 A Ii is 1.5–12 x In in 0.5 x In steps. Ir fine adjustment minimum remains unverified.",
       },
       {
         name: "MicroLogic 6.3 E",
@@ -3317,6 +3317,8 @@ function documentationMissingForCurrentSelection() {
   const missing = [...(st.documentationIssues || [])];
   if (nsxDialUncertain(S(), r, rating()))
     missing.push("MicroLogic Ir-drejeknappens fysiske trin er modstridende i producentkilderne; identificér relæet.");
+  if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 7.3 E" && rating() === 570)
+    missing.push("Nedre grænse for Ir-finjustering på Vigi 7.3 E 570 A er ikke verificeret.");
   if (nsCapacityUncertain(S(), F(), C()))
     missing.push("ComPacT NS brydervariant og Icu ved 415 V er ikke entydigt identificeret.");
   if (S().series === "MasterPact MTZ" && r.name === "MicroLogic X")

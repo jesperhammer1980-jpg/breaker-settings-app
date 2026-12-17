@@ -67,6 +67,7 @@ for (const name of ["MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2
   overrides["ComPacT NSX|" + name].Io = "D";
 }
 for (const name of ["MicroLogic 5.2 E", "MicroLogic 6.2 E"]) overrides["ComPacT NSX|" + name].Ii = "V";
+overrides["ComPacT NSX|MicroLogic Vigi 7.3 E"].Ii = "V";
 for (const name of ["TMD", "TMA", "Ekip Dip LS/I", "Ekip Dip LIG", "Ekip Dip LSI", "Ekip Dip LSIG", "Ekip Touch", "Ekip Hi-Touch"]) overrides["Tmax XT|" + name].Io = "V";
 for (const name of ["Ekip Dip", "Ekip Touch", "Ekip Hi-Touch"]) overrides["Emax 2|" + name].Io = "V";
 for (const name of ["ETU300 LSI", "ETU300 LSIG", "ETU600 LSI", "ETU600 LSIG", "ETU600 LSIG Hi-Z"]) overrides["3WA|" + name].Io = "V";
@@ -116,6 +117,7 @@ for (const name of ["ETU15B", "ETU25B", "ETU27B", "ETU45B", "ETU55B", "ETU76B"])
 for (const name of ["ETU320 LI", "ETU350 LSI", "ETU360 LSIG", "ETU850 LSI", "ETU650 LSI", "ETU660 LSIG"]) official["3VA|" + name] = "Siemens 3VA27/3WL10 Equipment Manual L1V30499596002A_RS-AA_004, pp.68-71 (PDF 70-73), ETU3/6 parameters; ETU320/350 other frame sizes and ETU850 remain partially checked; https://support.industry.siemens.com/cs/attachments/109753821/MAN_L1V30499596002A_RS-AA_004_en_en-US.pdf#page=70 ; https://support.industry.siemens.com/cs/attachments/109753821/MAN_L1V30499596002A_RS-AA_004_en_en-US.pdf#page=71 ; https://support.industry.siemens.com/cs/attachments/109753821/MAN_L1V30499596002A_RS-AA_004_en_en-US.pdf#page=73";
 official["ComPacT NSX|MicroLogic Vigi 7.2 E-AL"] += "; DOCA0188EN-03 p.12: AL is alarm without trip; https://download.se.com/files?p_Doc_Ref=DOCA0188EN&p_enDocType=User+guide#page=12";
 official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; Schneider substitution and technical guide 2021 p.9: 570 A on NSX630; https://se.my.site.com/ckmContent/sfc/servlet.shepherd/document/download/069Kj00000Vmn0nIAB#page=19 ; product https://www.se.com/ng/en/product/C63N47E570/";
+official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; LVPED221001EN B-24 (PDF p.58): Ii 1.5-12 x In in 0.5 x In steps for modelled 400/570 A. The 600/570 A ratings conflict and Ir fine minimum remain unresolved; https://download.se.com/files?filename=Catalog&p_Doc_Ref=LVPED221001EN#page=58";
 (async () => {
   const browser = await chromium.launch({executablePath:"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",headless:true});
   try {

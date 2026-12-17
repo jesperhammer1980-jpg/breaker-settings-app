@@ -35,7 +35,7 @@ const ii = (max) => Array.from({length:(max-1.5)*2+1}, (_,i) => 1.5+i*0.5);
       ["NSX250","MicroLogic Vigi 7.2 E-AL",250,12],
       ["NSX400","MicroLogic 5.3 E",400,12],
       ["NSX630","MicroLogic 6.3 E",630,11],
-      ["NSX630","MicroLogic Vigi 7.3 E",570,null],
+      ["NSX630","MicroLogic Vigi 7.3 E",570,12],
     ]) {
       await page.selectOption("#frame",{label:frame});
       await page.selectOption("#relay",{label:relay});
@@ -56,6 +56,12 @@ const ii = (max) => Array.from({length:(max-1.5)*2+1}, (_,i) => 1.5+i*0.5);
       if (relay === "MicroLogic Vigi 7.3 E") {
         assert.deepStrictEqual(actual.dial,[250,280,320,350,400,450,500,570]);
         assert(await page.locator("#copy").isDisabled());
+        assert((await page.evaluate(()=>documentationMissingForCurrentSelection())).some(s=>s.includes("Nedre grænse for Ir-finjustering")));
+        for (const pole of ["3P", "4P"]) {
+          await page.selectOption("#poles",{label:pole});
+          assert.deepStrictEqual(await page.evaluate(()=>settingValues(R().ii,F(),rating())),ii(12));
+          assert(await page.locator("#copy").isDisabled());
+        }
       }
       assert.strictEqual(actual.tsd.length,9,relay+" tsd");
     }
