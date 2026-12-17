@@ -28,9 +28,11 @@ const assert=require("assert");
           for(const rating of ratings){
             change("rating",rating);
             const poles=[...document.querySelectorAll("#poles option")].map(o=>o.value);
+            const poleLabels=[...document.querySelectorAll("#poles option")].map(o=>o.textContent.trim());
+            if(poleLabels.join("|")!=="3P|4P") failures.push([frame,relay,rating,"pole options",poleLabels]);
             for(const pole of poles){
               change("poles",pole); n++;
-              if(!document.getElementById("copy").disabled || !document.getElementById("output").textContent.includes("3VA kontrol:")) failures.push([frame,relay,rating,pole]);
+              if(!document.getElementById("copy").disabled || !document.getElementById("output").textContent.includes("3VA kontrol:") || !document.getElementById("output").textContent.includes(poleLabels[Number(pole)])) failures.push([frame,relay,rating,pole]);
             }
           }
         }

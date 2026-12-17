@@ -30,6 +30,14 @@ const assert=require("assert");
           count++;
         }
       }
+      for(const rating of await page.locator("#rating option").allTextContents()) {
+        await page.selectOption("#rating",{label:rating});
+        for(const pole of ["3P","4P"]) {
+          await page.selectOption("#poles",{label:pole});
+          assert.match(await page.locator("#output").innerText(),new RegExp(`\\b${pole}\\b`));
+          assert(await page.locator("#copy").isDisabled());
+        }
+      }
     }
     await page.selectOption("#frame",{label:"MTZ2"});
     await page.selectOption("#cls",{label:"H3 (150kA)"});

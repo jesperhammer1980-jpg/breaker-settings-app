@@ -2770,7 +2770,7 @@ function F() {
   return S().frames[st.frame] || S().frames[0];
 }
 function C() {
-  return F().classes[st.cls] || F().classes[0];
+  return effectiveCapacityClass(S(), F(), F().classes[st.cls] || F().classes[0], P());
 }
 function P() {
   return F().poles[st.poles] || F().poles[0];
@@ -3320,6 +3320,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("Nedre grænse for Ir-finjustering på Vigi 7.3 E 570 A er ikke verificeret.");
   if (nsCapacityUncertain(S(), F(), C()))
     missing.push("ComPacT NS brydervariant og Icu ved 415 V er ikke entydigt identificeret.");
+  if (S().brand === "Siemens" && S().series === "3WA" && F().frame === "3WA13 Size 3" && C()[0] === "E")
+    missing.push("3WA13 E Icu ved 415 V er ikke entydig i producentkilderne; identificér den konkrete variant.");
   if (S().series === "MasterPact MTZ" && r.name === "MicroLogic X")
     missing.push("MicroLogic X-variant og dens fulde beskyttelsesfunktioner er ikke identificeret.");
   if (S().brand === "Siemens" && S().series === "3WA")
@@ -6545,6 +6547,15 @@ function nsCapacityUncertain(s, f, c) {
     (f.frame === "NS1000" && c[0] === "LB") ||
     (["NS1250", "NS1600"].includes(f.frame) && ["L", "LB"].includes(c[0]));
 }
+function effectiveCapacityClass(s, f, c, poles) {
+  if (s.brand === "Siemens" && s.series === "3WA" && f.frame === "3WA13 Size 3" && c[0] === "C" && poles === "4P")
+    return [c[0], 130];
+  return c;
+}
+function capacityUncertain(s, f, c) {
+  return nsCapacityUncertain(s, f, c) ||
+    (s.brand === "Siemens" && s.series === "3WA" && f.frame === "3WA13 Size 3" && c[0] === "E");
+}
 function nsxDialUncertain(s, r, inA) {
   if (s.series !== "ComPacT NSX") return false;
   return (inA === 250 && ["MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL"].includes(r.name)) ||
@@ -6556,7 +6567,7 @@ function renderBackup415V(s, f, c, inA) {
   const select = document.getElementById("backupComponent");
   const noDataText =
     "Ingen producentverificerede backup-/cascadingdata indl\u00e6st for denne kombination";
-  if (nsCapacityUncertain(s, f, c)) {
+  if (capacityUncertain(s, f, c)) {
     if (select) { select.value = "all"; st.backupComponent = "all"; }
     el.innerHTML = '<div class="backupEmpty">Cascading vises ikke: brydervariant og Icu er ikke entydigt identificeret.</div>';
     return;
@@ -6634,7 +6645,10 @@ function renderSelectors() {
   );
   fillIdx(
     "cls",
-    F().classes.map((x) => nsCapacityUncertain(S(), F(), x) ? `${x[0]} (Icu uafklaret)` : `${x[0]} (${x[1]}kA)`),
+    F().classes.map((x) => {
+      const actual = effectiveCapacityClass(S(), F(), x, P());
+      return capacityUncertain(S(), F(), actual) ? `${actual[0]} (Icu uafklaret)` : `${actual[0]} (${actual[1]}kA)`;
+    }),
     st.cls,
   );
   const rn = relays().map((x) => x.name);
@@ -6768,12 +6782,12 @@ function render() {
   $("title").textContent = `${s.brand} · ${s.series}`;
   $("sub").textContent = `${name} · ${r.name} · In ${fmtA(inA)}`;
   $("chipFrame").textContent = "Bryder: " + f.frame;
-  const capacityUncertain = nsCapacityUncertain(s, f, c);
-  $("chipClass").textContent = capacityUncertain ? "Icu: uafklaret" : "Icu: " + c[1] + " kA";
+  const capacityIsUncertain = capacityUncertain(s, f, c);
+  $("chipClass").textContent = capacityIsUncertain ? "Icu: uafklaret" : "Icu: " + c[1] + " kA";
   $("chipRating").textContent = "In: " + fmtA(inA);
   $("chipPoles").textContent = "Poler: " + p;
-  $("warning").classList.toggle("hidden", !capacityUncertain && ikmax <= c[1]);
-  $("warning").textContent = capacityUncertain
+  $("warning").classList.toggle("hidden", !capacityIsUncertain && ikmax <= c[1]);
+  $("warning").textContent = capacityIsUncertain
     ? "Icu er uafklaret: identificér bryderens konkrete produkt og kontrollér mærkningen."
     : `OBS: Ik max (${fmt(ikmax)} kA) er højere end bryderens Icu (${c[1]} kA). Er bryderen backupbeskyttet?`;
   $("requestWarning").classList.add("hidden");
@@ -6789,7 +6803,7 @@ function render() {
       "",
       "Indstilling:",
     ];
-  if (capacityUncertain) out.push("Icu: Uafklaret - identificér den konkrete brydervariant.");
+  if (capacityIsUncertain) out.push("Icu: Uafklaret - identificér den konkrete brydervariant.");
   if (nsxDialUncertain(s, r, inA)) {
     const detail = "Uafklaret: producentkilderne er uenige om enkelte fysiske Ir-drejeknaptrin; kontrollér det konkrete relæ.";
     rows.push(`<tr><td>Ir-drejeknap</td><td>Kun fælles trin</td><td>${detail}</td></tr>`);
