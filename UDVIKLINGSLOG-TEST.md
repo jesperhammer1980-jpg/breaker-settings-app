@@ -1,5 +1,11 @@
 # Udviklingslog: TEST
 
+## 2026-12-17
+
+- Schneider NSXm MicroLogic 4.1: DOCA0185EN-01 beskriver én Ir-indstillingsknap og ingen separat Io; Io er markeret V som ikke-eksisterende. Neutral forbliver D: 25/50 A har OFF/100 %, mens 100/160 A ogsaa har 50 %. Den faktiske 4P-indstilling er ikke modelleret, og Kopiér er spaerret. Kilde, Trip Unit Description og Setting the Neutral Protection: https://productinfo.se.com/compactnsxmuserguide/doca0185-compact-nsxm-user-guide/English/DOCA0185EN-00%20ComPacT%20NSXm%20User%20Guide_0000556629.xml/%24/TPC_GAMBIT_VTNSXm_NSXmELCB_EarthLeakageProtection_354b1ab7_T000218343
+- Seks NSX MicroLogic 5/6/7-varianter: DOCA0141EN-03 s. 58 dokumenterer tsd OFF 0/0,1/0,2/0,3/0,4 s og ON 0,1/0,2/0,3/0,4 s, som svarer til TEST. Det konkrete referencepunkt er ikke afklaret af tabellen, saa alle seks tsd-felter forbliver D. DOCA0188EN-03, Neutral Protection, viser ogsaa mulig ekstern neutraltransformer paa 3P MicroLogic 5/6; faktisk tilbehoer er ikke identificeret af appen. https://productinfo.se.com/compactnsxlegacymicrologic_5_6_7/doca0141-compact-nsx-legacy-micrologic-5-6-7/English/DOCA0141EN-03.pdf#page=58 ; https://productinfo.se.com/compactnsxmicrologic_5_6_7/doca0188-compact-nsx-micrologic-5-6-7/English/BM_DOCA0188_ComPacT_NSX_MicroLogic%205_6_7_Trip_Units_0000559685.xml/%24/TPC_NSX_Micrologic567_NeutralProtection_354b1ab7_T000224205
+- Matrixstatus 140/598 afgraensede felter; ingen komplette relaeer. Ingen beregnings- eller LIVE-filer aendret i denne kontrol. Den mulige 3P ENCT-udfoerelse kraever yderligere modellering og validering foer fuld neutralverifikation.
+
 ## 2026-12-16
 
 - Ved den foerste offentlige Vercel-browsertest blev statistik-kald ikke afskaaret. Testbesoeg og beregninger kan derfor vaere registreret i Upstash; antal kan ikke fastslaas sikkert ud fra testen. Taellere er ikke nulstillet eller manuelt korrigeret. Senere browsertests afskaerer /api/stats; lagring og API svarede normalt ved separat skrivefri GET.
