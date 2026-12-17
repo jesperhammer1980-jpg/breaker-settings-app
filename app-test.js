@@ -3332,8 +3332,12 @@ function documentationMissingForCurrentSelection() {
     missing.push("Neutralbeskyttelse for NSX TM-D 4P er ikke identificeret.");
   if (S().brand === "ABB" && S().series === "Tmax XT" && ["TMD", "TMA"].includes(r.name) && P() === "4P")
     missing.push("Neutralbeskyttelse for ABB TMD/TMA 4P er ikke identificeret.");
+  if (S().brand === "ABB" && (S().series === "Emax 2" || (S().series === "Tmax XT" && ["Ekip Touch", "Ekip Hi-Touch"].includes(r.name))))
+    missing.push("ABB relævariant, aktive beskyttelsesfunktioner, neutral og eventuel G er ikke fuldt identificeret.");
   if (S().series === "ComPacT NSX" && r.irDialPreset && P() === "4P")
     missing.push("Neutralbeskyttelse for MicroLogic 5/6/7 4P er ikke modelleret.");
+  if (S().series === "ComPacT NSX" && P() === "3P" && /^MicroLogic [56]\./.test(r.name))
+    missing.push("Mulig ekstern neutraltransformer og neutralbeskyttelse for MicroLogic 5/6 3P er ikke identificeret.");
   if (S().series === "ComPacT NSX" && /^MicroLogic 6\./.test(r.name))
     missing.push("Ig/tg jordfejlsbeskyttelse er ikke modelleret.");
   if (S().series === "ComPacT NS" && !nsPlugConfirmation.confirmed)
@@ -6942,6 +6946,21 @@ function render() {
     if (lsRules && i2Amp !== null && i3Amp !== null && i2Amp >= i3Amp - 0.000001) issues.push("I2 ≥ I3");
     for (const issue of issues) {
       const message = `FEJL: ABB parameterinkonsistens: ${issue}.`;
+      st.documentationIssues.push(message);
+      out.push(message);
+      rows.push(`<tr><td>Kontrol</td><td>ABB parameterinkonsistens</td><td class="statusError">${message}</td></tr>`);
+    }
+  }
+  const isAbbTouch = s.brand === "ABB" && ["Ekip Touch", "Ekip Hi-Touch"].includes(r.name);
+  const validAuto = (value) => value && !value.error && !value.verify && isN(value.factor);
+  if (isAbbTouch && (s.series === "Emax 2" || (s.series === "Tmax XT" && ["XT5", "XT7"].includes(f.frame))) && validAuto(autoI2) && validAuto(autoI3)) {
+    const i2Amp = autoI2.factor * shortBaseValue;
+    const i3Amp = autoI3.factor * inA;
+    const problems = [];
+    if (i2Amp >= i3Amp - 0.000001) problems.push("I2 ≥ I3");
+    if (s.series === "Emax 2" && overloadOk && isN(ir.value) && ir.value >= i2Amp - 0.000001) problems.push("I1 ≥ I2");
+    for (const problem of problems) {
+      const message = `FEJL: ABB parameterinkonsistens: ${problem}.`;
       st.documentationIssues.push(message);
       out.push(message);
       rows.push(`<tr><td>Kontrol</td><td>ABB parameterinkonsistens</td><td class="statusError">${message}</td></tr>`);
