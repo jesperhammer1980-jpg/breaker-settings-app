@@ -54,8 +54,11 @@ const overrides = {
   "3VA|ETU650 LSI": { Ir:"V", tr:"D", Isd:"D", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
   "3VA|ETU660 LSIG": { Ir:"V", tr:"D", Isd:"D", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
 };
-for (const name of ["MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL", "MicroLogic 2.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E"]) {
+for (const name of ["MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic 2.3", "MicroLogic Vigi 4.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E"]) {
   overrides["ComPacT NSX|" + name].ratings = "V";
+}
+for (const name of ["TM-D", "MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic 2.3", "MicroLogic Vigi 4.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E", "MicroLogic Vigi 7.3 E"]) {
+  overrides["ComPacT NSX|" + name].poles = "V";
 }
 const csv = (s) => '"' + String(s ?? "").replaceAll('"','""').replace(/[\r\n]+/g," ") + '"';
 const official = {
@@ -74,6 +77,10 @@ for (const name of ["MicroLogic 5.2 E","MicroLogic 6.2 E","MicroLogic Vigi 7.2 E
   official["ComPacT NSX|" + name] = "DOCA0141EN-03 pp.54-55, 58 and 60: Ir dial, tr, Isd, tsd and Ii; https://productinfo.se.com/compactnsxlegacymicrologic_5_6_7/doca0141-compact-nsx-legacy-micrologic-5_6_7/English/DOCA0141EN-03.pdf#page=58";
 }
 official["ComPacT NSXm|MicroLogic 4.1"] += "; DOCA0185EN-01 Earth-Leakage Circuit Breakers: one Ir dial and no separate Io control; neutral settings depend on rating; https://productinfo.se.com/compactnsxmuserguide/doca0185-compact-nsxm-user-guide/English/DOCA0185EN-00%20ComPacT%20NSXm%20User%20Guide_0000556629.xml/%24/TPC_GAMBIT_VTNSXm_NSXmELCB_EarthLeakageProtection_354b1ab7_T000218343";
+for (const name of ["TM-D", "MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic 2.3", "MicroLogic Vigi 4.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E", "MicroLogic Vigi 7.3 E"]) {
+  official["ComPacT NSX|" + name] += "; Schneider NSX catalogue F-34/F-35/F-61 (PDF pp.2-3): 3P and 4P trip unit references for each modeled rating; 4P neutral variants remain separate; https://ckm-content.se.com/ckmContent/sfc/servlet.shepherd/document/download/069Kj00000VroMTIAZ#page=2";
+}
+official["ComPacT NSX|MicroLogic Vigi 4.2"] += "; LVPED221001EN B-20: 40 A on NSX100/160/250, Io 18-40 A and fixed Ii 600 A; https://download.se.com/files?filename=Catalog&p_Doc_Ref=LVPED221001EN#page=53";
 for (const name of ["MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL", "MicroLogic 2.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E", "MicroLogic Vigi 4.3", "MicroLogic Vigi 7.3 E"]) {
   official["ComPacT NSX|" + name] += "; DOCA0188EN-03 pp.12-13: MicroLogic ratings and frame compatibility; 7.3 E 570/600 A source discrepancy remains; https://productinfo.se.com/compactnsxmicrologic_5_6_7/doca0188-compact-nsx-micrologic-5-6-7/English/BM_DOCA0188_ComPacT_NSX_MicroLogic%205_6_7_Trip_Units_0000559685.xml/%24/TPC_NSX_Micrologic567_RangeofMicrologicTripUnits_354b1ab7_T000224201";
 }
@@ -132,7 +139,7 @@ official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; Schneider substitution and t
       "- Kombinationslisten og kildehenvisninger findes i [CSV-matrixen](VERIFIKATIONSMATRIX-TEST-kombinationer.csv).",
       "",
       "V-felter er afgraenset til NSX TM-D Ir/tr/Ii; NSX MicroLogic 2.2/2.3 og Vigi 4.2/4.3 Io/Ir/tr/Isd/fast tsd-karakteristik/Ii/neutral; NSX MicroLogic 5/6/7 drejeknap (registreret under Io), tr/Isd og Ii hvor alle viste ratings er dokumenteret; samt NSXm MicroLogic 4.1 Ir/tr/Isd/fast tsd-karakteristik/Ii. Drejeknappens status omfatter ikke Ir-keypad. For andre relaeer er Io, rating plugs, udfoerelsesspecifikke betingelser og hele systemets beregnings- og dokumentationsforloeb ikke regnet som fuldt verificeret alene ved disse kilder.",
-      "For NSX MicroLogic 2.2/2.3, 5.2/5.3, 6.2/6.3, Vigi 4.2 og Vigi 7.2 AL angaar ratings=V den dokumenterede kombination af frame og relaeets maerkestroem. Den angiver ikke at poltal, brydeklasse, samtlige konkrete produktnumre eller oevrige indstillinger er verificeret. Vigi 4.3 og 7.3 forbliver D pga. udfoerelses- og kildespoergsmaal.",
+      "For NSX MicroLogic 2.2/2.3, 5.2/5.3, 6.2/6.3 og Vigi 4.2/4.3 angaar ratings=V den dokumenterede kombination af frame og relaeets maerkestroem. For disse plus TM-D og Vigi 7.3 betyder poles=V udelukkende, at baade 3P og 4P er dokumenteret for de viste ratings. 4P-neutral, brydeklasse og oevrige indstillinger er selvstaendige felter. Vigi 7.2 AL ratings er D: 40 A mangler; poles er D pga. udfoerelsesforskelle. Vigi 7.3 ratings forbliver D pga. kildeforskel.",
       "For ComPacT NS MicroLogic 2.0/5.0/6.0/7.0 betyder Io=V, at en separat Io-funktion ikke findes; tr og Isd er kontrolleret. 2.0 har momentan funktion kaldet Isd og ingen separat Ii eller justerbar tsd; 5/6/7 har tsd-trin ved 10 x Ir. Ii for 5/6/7 er D fordi OFF ikke er modelleret og basic- og A/E-varianter har forskellige trin. Rating-plug OFF er ikke understøttet.",
       "For ABB Tmax XT TMD/TMA vedroerer Ir og Ii de 57 aktuelt modellerede phaseindstillinger I1 og I3 i ABB-tabellen. tr er en fast termisk karakteristik, og separat S/tsd findes ikke; neutral, tilgaengelige frame-/produktvarianter og hele beregningsforloebet er fortsat D.",
       "For Schneider NSX og NSXm TM-D angiver Io/Isd/tsd=V, at separate saadanne indstillinger ikke findes; den faste magnetiske karakteristik er ikke en justerbar tidsforsinkelse. Andre felter for NSXm TM-D forbliver uafklarede.",
@@ -151,6 +158,7 @@ official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; Schneider substitution and t
       ...entries.map(e=>`- **${e.brand} / ${e.series} / ${e.name}**: ${e.source || "Ingen kildehenvisning registreret"}. ${e.links ? "Seriens dokumentlink: "+e.links : ""} ${official[e.series+"|"+e.name] ? "" : "Kildehenvisningen er overtaget fra databasen, ikke genverificeret i denne matrix; praecist sidetal er ofte ikke registreret."}`),
       "",
       "## Aabne forhold",
+      "- NSX Vigi 7.2 E-AL: 40 A er dokumenteret, men tilbydes ikke endnu; finjusteringens nedre graense og generationens poltilgaengelighed skal afklares. Den tidligere ratings=V-status byggede paa en ufuldstaendig oversigt og er korrigeret til D. Schneider 2021 substitution s.45: https://ckm-content.se.com/ckmContent/sfc/servlet.shepherd/document/download/0698V00000OuCpRQAV#page=45",
       "- ABB Ekip Touch: ABB IEC-katalog 1SDC210100D0206 s.3/50-3/51 angiver XT5 I3 maks. 10 x In og t2 maks. 0,5 s; ABB 9AKK108467A8630 s.6 og 17 angiver for XT5 henholdsvis 15 x In og 0,8 s. Mulig variant-/markedsforskel er ikke afklaret. Ingen udvidelse foretages paa dette grundlag.",
       "- Schneider NSX MicroLogic 5/6 3P: valgfri ENCT-ekstern neutraltransformer er ikke identificeret; Kopiér er spaerret, indtil varianten og dens funktioner er afklaret.",
       "- NSXm TM-D: producenten beskriver et justerbart omraade; om det er trinloest, og om ikke-maerkede mellempositioner kan indstilles repeterbart, er ikke dokumenteret. Fire 160 A-tal er skalamaerker, ikke en bevist udtoemmende trintabel.",
