@@ -105,9 +105,9 @@ const SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL = {
   40: ratios(40, [18, 20, 23, 25, 28, 32, 36, 40]),
   100: ratios(100, [40, 45, 50, 55, 63, 70, 80, 90, 100]),
   160: ratios(160, [63, 70, 80, 90, 100, 110, 125, 150, 160]),
-  250: ratios(250, [100, 110, 125, 140, 150, 175, 200, 225, 250]),
+  250: ratios(250, [100, 110, 125, 140, 175, 200, 225, 250]),
   400: SCHNEIDER_NSX_MICROLOGIC_IO[400],
-  630: SCHNEIDER_NSX_MICROLOGIC_IO[630],
+  630: ratios(630, [250, 280, 320, 400, 450, 500, 630]),
 };
 const SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR = {
   100: { min: 36, step: 1 },
@@ -118,7 +118,7 @@ const SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR = {
 const SCHNEIDER_NSX_567_ISD = stepValues(1.5, 10, 0.5);
 const SCHNEIDER_NSX_567_ISD_DIAL = [1.5, 2, 3, 4, 5, 6, 7, 8, 10];
 const SCHNEIDER_NSX_567_II = {
-  40: [NOT_DOCUMENTED],
+  40: stepValues(1.5, 15, 0.5),
   100: stepValues(1.5, 15, 0.5),
   160: stepValues(1.5, 15, 0.5),
   250: stepValues(1.5, 12, 0.5),
@@ -1105,7 +1105,7 @@ const DATA = [
           NSX160: [100, 160],
           NSX250: [100, 160, 250],
         },
-        io: { ...SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL, 250: ratios(250, [100, 110, 125, 140, 160, 175, 200, 225, 250]) },
+        io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
         ir: [1],
         irDialPreset: true,
         irFine: SCHNEIDER_NSX_MICROLOGIC_567_FINE_IR,
@@ -3315,6 +3315,8 @@ function resetDipSelections() {
 function documentationMissingForCurrentSelection() {
   const r = R();
   const missing = [...(st.documentationIssues || [])];
+  if (nsxDialUncertain(S(), r, rating()))
+    missing.push("MicroLogic Ir-drejeknappens fysiske trin er modstridende i producentkilderne; identificér relæet.");
   if (nsCapacityUncertain(S(), F(), C()))
     missing.push("ComPacT NS brydervariant og Icu ved 415 V er ikke entydigt identificeret.");
   if (S().series === "MasterPact MTZ" && r.name === "MicroLogic X")
@@ -3377,6 +3379,11 @@ function renderNsxNeutralControl(s, f, r, inA, poles) {
     nsxNeutralState.key = key;
     nsxNeutralState.value = "";
   }
+  const halfUnavailable = eligible && r.name === "MicroLogic Vigi 4.2" && inA === 40;
+  const halfOption = choice.querySelector('option[value="half"]');
+  halfOption.disabled = halfUnavailable;
+  halfOption.hidden = halfUnavailable;
+  if (halfUnavailable && nsxNeutralState.value === "half") nsxNeutralState.value = "";
   panel.classList.toggle("hidden", !eligible);
   choice.value = nsxNeutralState.value;
   return eligible ? nsxNeutralState.value : null;
@@ -6537,6 +6544,11 @@ function nsCapacityUncertain(s, f, c) {
     (f.frame === "NS1000" && c[0] === "LB") ||
     (["NS1250", "NS1600"].includes(f.frame) && ["L", "LB"].includes(c[0]));
 }
+function nsxDialUncertain(s, r, inA) {
+  if (s.series !== "ComPacT NSX") return false;
+  return (inA === 250 && ["MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL"].includes(r.name)) ||
+    (inA === 630 && ["MicroLogic 5.3 E", "MicroLogic 6.3 E"].includes(r.name));
+}
 function renderBackup415V(s, f, c, inA) {
   const el = document.getElementById("backupPanel");
   if (!el) return;
@@ -6777,6 +6789,11 @@ function render() {
       "Indstilling:",
     ];
   if (capacityUncertain) out.push("Icu: Uafklaret - identificér den konkrete brydervariant.");
+  if (nsxDialUncertain(s, r, inA)) {
+    const detail = "Uafklaret: producentkilderne er uenige om enkelte fysiske Ir-drejeknaptrin; kontrollér det konkrete relæ.";
+    rows.push(`<tr><td>Ir-drejeknap</td><td>Kun fælles trin</td><td>${detail}</td></tr>`);
+    out.push(`Ir-drejeknap kontrol: ${detail}`);
+  }
   const ioFactors = settingValues(r.io, f, inA),
     hasIo = ioFactors && ioFactors.length,
     bases = hasIo

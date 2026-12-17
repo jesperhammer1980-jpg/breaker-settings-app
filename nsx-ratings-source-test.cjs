@@ -38,7 +38,19 @@ const assert=require("assert");
         assert.match(out,/MicroLogic Vigi 4\.2 40A/);
         assert.match(out,/Ir:.*20\s*A/);
         assert.match(out,/Ii:.*600\s*A/);
+        if (pole === "4P") {
+          assert(await page.locator('#nsxNeutralChoice option[value="half"]').isDisabled());
+          await page.evaluate(()=>{const el=document.querySelector("#nsxNeutralChoice");el.value="half";el.dispatchEvent(new Event("change",{bubbles:true}));});
+          assert.strictEqual(await page.locator("#nsxNeutralChoice").inputValue(),"");
+          assert(await page.locator("#copy").isDisabled());
+          await page.selectOption("#nsxNeutralChoice","full");
+          assert.match(await page.locator("#output").innerText(),/4P 4D/);
+          await page.selectOption("#nsxNeutralChoice","off");
+          assert.match(await page.locator("#output").innerText(),/Neutral: OFF/);
+        }
       }
+      await page.selectOption("#rating",{label:"100A"});
+      assert(!(await page.locator('#nsxNeutralChoice option[value="half"]').isDisabled()));
     }
     await page.selectOption("#frame",{label:"NSX630"});
     for (const relay of ["MicroLogic Vigi 4.3","MicroLogic 5.3 E","MicroLogic 6.3 E","MicroLogic Vigi 7.3 E"]) {
