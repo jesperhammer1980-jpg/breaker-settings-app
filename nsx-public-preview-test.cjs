@@ -21,7 +21,7 @@ const {readFileSync}=require("fs");
     assert.match(badge,/TEST\s*v6\.46\.1/i);
     assert.strictEqual(scripts.length,1);
     assert.strictEqual(scripts[0].status,200);
-    assert.match(scripts[0].url,/app-test\.js\?v=6\.46\.1&build=1eed5e5c6252/);
+    assert.match(scripts[0].url,/app-test\.js\?v=6\.46\.1&build=4f269f110143/);
     assert.deepStrictEqual(sw,[]);
     const remoteHash=await page.evaluate(async url=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await (await fetch(url)).arrayBuffer()))).map(x=>x.toString(16).padStart(2,"0")).join(""),scripts[0].url);
     const localHash=createHash("sha256").update(readFileSync("app-test.js","utf8").replace(/\r\n/g,"\n")).digest("hex");

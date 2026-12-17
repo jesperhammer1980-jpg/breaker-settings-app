@@ -3315,6 +3315,8 @@ function resetDipSelections() {
 function documentationMissingForCurrentSelection() {
   const r = R();
   const missing = [...(st.documentationIssues || [])];
+  if (nsCapacityUncertain(S(), F(), C()))
+    missing.push("ComPacT NS brydervariant og Icu ved 415 V er ikke entydigt identificeret.");
   if (S().series === "MasterPact MTZ" && r.name === "MicroLogic X")
     missing.push("MicroLogic X-variant og dens fulde beskyttelsesfunktioner er ikke identificeret.");
   if (S().brand === "Siemens" && S().series === "3WA")
@@ -6529,12 +6531,23 @@ function componentGroup(name) {
     return "ComPacT NS";
   return name;
 }
+function nsCapacityUncertain(s, f, c) {
+  if (s.series !== "ComPacT NS") return false;
+  return (["NS2000", "NS2500", "NS3200"].includes(f.frame) && ["N", "H"].includes(c[0])) ||
+    (f.frame === "NS1000" && c[0] === "LB") ||
+    (["NS1250", "NS1600"].includes(f.frame) && ["L", "LB"].includes(c[0]));
+}
 function renderBackup415V(s, f, c, inA) {
   const el = document.getElementById("backupPanel");
   if (!el) return;
   const select = document.getElementById("backupComponent");
   const noDataText =
     "Ingen producentverificerede backup-/cascadingdata indl\u00e6st for denne kombination";
+  if (nsCapacityUncertain(s, f, c)) {
+    if (select) { select.value = "all"; st.backupComponent = "all"; }
+    el.innerHTML = '<div class="backupEmpty">Cascading vises ikke: brydervariant og Icu er ikke entydigt identificeret.</div>';
+    return;
+  }
   if (select) {
     st.backupComponent = select.value || "all";
   }
@@ -6608,7 +6621,7 @@ function renderSelectors() {
   );
   fillIdx(
     "cls",
-    F().classes.map((x) => `${x[0]} (${x[1]}kA)`),
+    F().classes.map((x) => nsCapacityUncertain(S(), F(), x) ? `${x[0]} (Icu uafklaret)` : `${x[0]} (${x[1]}kA)`),
     st.cls,
   );
   const rn = relays().map((x) => x.name);
@@ -6742,12 +6755,14 @@ function render() {
   $("title").textContent = `${s.brand} · ${s.series}`;
   $("sub").textContent = `${name} · ${r.name} · In ${fmtA(inA)}`;
   $("chipFrame").textContent = "Bryder: " + f.frame;
-  $("chipClass").textContent = "Icu: " + c[1] + " kA";
+  const capacityUncertain = nsCapacityUncertain(s, f, c);
+  $("chipClass").textContent = capacityUncertain ? "Icu: uafklaret" : "Icu: " + c[1] + " kA";
   $("chipRating").textContent = "In: " + fmtA(inA);
   $("chipPoles").textContent = "Poler: " + p;
-  $("warning").classList.toggle("hidden", ikmax <= c[1]);
-  $("warning").textContent =
-    `OBS: Ik max (${fmt(ikmax)} kA) er højere end bryderens Icu (${c[1]} kA). Er bryderen backupbeskyttet?`;
+  $("warning").classList.toggle("hidden", !capacityUncertain && ikmax <= c[1]);
+  $("warning").textContent = capacityUncertain
+    ? "Icu er uafklaret: identificér bryderens konkrete produkt og kontrollér mærkningen."
+    : `OBS: Ik max (${fmt(ikmax)} kA) er højere end bryderens Icu (${c[1]} kA). Er bryderen backupbeskyttet?`;
   $("requestWarning").classList.add("hidden");
   $("requestWarning").textContent = "";
   const residual = renderResidualControls(s, f, c, r, inA);
@@ -6761,6 +6776,7 @@ function render() {
       "",
       "Indstilling:",
     ];
+  if (capacityUncertain) out.push("Icu: Uafklaret - identificér den konkrete brydervariant.");
   const ioFactors = settingValues(r.io, f, inA),
     hasIo = ioFactors && ioFactors.length,
     bases = hasIo
