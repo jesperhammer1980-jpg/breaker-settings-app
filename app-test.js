@@ -993,7 +993,7 @@ const DATA = [
         ratingsByFrame: {
           NSX100: [16, 25, 32, 40, 50, 63, 80, 100],
           NSX160: [32, 40, 50, 63, 80, 100, 125, 160],
-          NSX250: [100, 160, 200, 250],
+          NSX250: [63, 80, 100, 125, 160, 200, 250],
         },
         ir: SCHNEIDER_NSX_TMD_IR,
         irAmpDisplay: true,
