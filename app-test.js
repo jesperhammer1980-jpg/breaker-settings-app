@@ -1135,7 +1135,7 @@ const DATA = [
         ir: SCHNEIDER_NSX_MICROLOGIC_IR,
         trFixed: "16 s (fast, ved 6 × Ir)",
         isd: [1.5, 2, 3, 4, 5, 6, 7, 8, 10],
-        iiByRating: { 250: "3000A", 400: "4800A", 630: "6930A" },
+        iiByRating: { 250: "3000A", 400: "4800A", 630: "6900A" },
         sourceNote:
           "Schneider Electric DOCA0187EN-04 and MicroLogic 2 dial tables: Io, Ir, fixed tr, Isd and Ii. Product references C4032D250/C4032D400 apply to NSX400 and NSX630; C6332D630 applies to NSX630.",
       },

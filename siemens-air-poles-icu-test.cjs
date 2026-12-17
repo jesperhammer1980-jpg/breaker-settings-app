@@ -15,7 +15,7 @@ const assert = require("assert");
     await page.selectOption("#brand", { label: "Siemens" });
     for (const [series, frames, relays] of [
       ["3WA", ["3WA11 Size 1", "3WA12 Size 2", "3WA13 Size 3"], ["ETU300 LSI", "ETU300 LSIG", "ETU600 LSI", "ETU600 LSIG"]],
-      ["3WL", ["3WL Size I", "3WL Size II", "3WL Size III"], ["ETU15B", "ETU25B", "ETU27B", "ETU45B", "ETU76B"]],
+      ["3WL", ["3WL Size I", "3WL Size II", "3WL Size III"], ["ETU15B", "ETU25B", "ETU27B", "ETU45B", "ETU55B", "ETU76B"]],
     ]) {
       await page.selectOption("#series", { label: series });
       for (const frame of frames) {
@@ -44,6 +44,6 @@ const assert = require("assert");
       }
     }
     assert.deepStrictEqual(errors, []);
-    console.log("3WA/3WL: nine relay groups, 3P/4P inventory; 3WL C pole-dependent Icu and B uncertainty: PASS");
+    console.log("3WA/3WL: ten relay groups, 3P/4P inventory; 3WL C pole-dependent Icu and B uncertainty: PASS");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
