@@ -35,7 +35,8 @@ const assert = require("assert");
           assert(!result.row.includes("1,5 ... 10 x Ir"));
         }
         await page.selectOption("#poles", {label:"4P"});
-        assert.match(await page.locator("#output").innerText(), /Neutral: Ikke afklaret/);
+        assert.match(await page.locator("#output").innerText(), /Neutral: Vælg faktisk neutralindstilling/);
+        assert.match(await page.locator("#output").innerText(), /Produktvariant: Frame- og produktvariant er ikke entydigt identificeret/);
         assert(await page.locator("#copy").isDisabled());
         await page.selectOption("#poles", {label:"3P"});
       }

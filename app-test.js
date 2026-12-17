@@ -3344,7 +3344,7 @@ function documentationMissingForCurrentSelection() {
   if (S().brand === "ABB" && (S().series === "Emax 2" || (S().series === "Tmax XT" && ["Ekip Touch", "Ekip Hi-Touch"].includes(r.name))))
     missing.push("ABB relævariant, aktive beskyttelsesfunktioner, neutral og eventuel G er ikke fuldt identificeret.");
   if (S().series === "ComPacT NSX" && r.irDialPreset && P() === "4P")
-    missing.push("Neutralbeskyttelse for MicroLogic 5/6/7 4P er ikke modelleret.");
+    missing.push("Neutralbeskyttelse for MicroLogic 5/6/7 er ikke fuldt modelleret; OSN og fysisk udførelse skal kontrolleres.");
   if (S().series === "ComPacT NSX" && P() === "3P" && /^MicroLogic [56]\./.test(r.name))
     missing.push("Mulig ekstern neutraltransformer og neutralbeskyttelse for MicroLogic 5/6 3P er ikke identificeret.");
   if (S().series === "ComPacT NSX" && /^MicroLogic 6\./.test(r.name))
@@ -3380,16 +3380,23 @@ function renderNsxNeutralControl(s, f, r, inA, poles) {
   const isNsx = s.series === "ComPacT NSX" &&
     ["MicroLogic 2.2", "MicroLogic 2.3", "MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3"].includes(r.name);
   const isNsxm = s.series === "ComPacT NSXm" && r.name === "MicroLogic 4.1";
-  const eligible = poles === "4P" && (isNsx || isNsxm);
+  const isAdvanced = s.series === "ComPacT NSX" && !!r.irDialPreset;
+  const eligible = poles === "4P" && (isNsx || isNsxm || isAdvanced);
   const key = [s.brand, s.series, f.frame, r.name, inA, poles].join("|");
   if (key !== nsxNeutralState.key) {
     nsxNeutralState.key = key;
     nsxNeutralState.value = "";
   }
-  const halfUnavailable = eligible && ((r.name === "MicroLogic Vigi 4.2" && inA === 40) || (isNsxm && inA < 100));
+  const halfUnavailable = eligible && ((r.name === "MicroLogic Vigi 4.2" && inA === 40) || (isNsxm && inA < 100) || (isAdvanced && r.name.includes("Vigi 7.") && inA === 40));
   const halfOption = choice.querySelector('option[value="half"]');
   halfOption.disabled = halfUnavailable;
   halfOption.hidden = halfUnavailable;
+  const osnOption = choice.querySelector('option[value="osn"]');
+  osnOption.disabled = !isAdvanced;
+  osnOption.hidden = !isAdvanced;
+  choice.querySelector('option[value="off"]').textContent = isAdvanced ? "OFF" : "4P 3D - OFF";
+  halfOption.textContent = isAdvanced ? "50 % af faseindstillinger" : "3D + N/2 - 50 %";
+  choice.querySelector('option[value="full"]').textContent = isAdvanced ? "100 % af faseindstillinger" : "4P 4D - 100 %";
   if (halfUnavailable && nsxNeutralState.value === "half") nsxNeutralState.value = "";
   panel.classList.toggle("hidden", !eligible);
   choice.value = nsxNeutralState.value;
@@ -6964,6 +6971,7 @@ function render() {
     !!r.physicalDipThresholds && !shortFunctionPending && !hasActiveShortProtection;
   st.documentationIssues = [];
   if (nsxNeutral === "") st.documentationIssues.push("Vælg faktisk neutralindstilling for 4P.");
+  if (nsxNeutral === "osn") st.documentationIssues.push("OSN-neutralbeskyttelse er ikke understøttet; kontrollér det konkrete relæ.");
   const addCalculationError = (label, calculation) => {
     if (!calculation || !calculation.error) return;
     const issue = `Ugyldig ${label}-indstilling.`;
@@ -7350,17 +7358,18 @@ function render() {
   }
   if (nsxNeutral !== null) {
     let detail = "Vælg faktisk neutralindstilling";
-    if (nsxNeutral === "off") detail = "OFF (4P 3D)";
+    if (nsxNeutral === "off") detail = r.irDialPreset ? "OFF" : "OFF (4P 3D)";
+    if (nsxNeutral === "osn") detail = "OSN valgt - ikke understøttet; kontrollér producentens dokumentation";
     if (nsxNeutral === "half" || nsxNeutral === "full") {
       const factor = nsxNeutral === "half" ? 0.5 : 1;
-      const label = nsxNeutral === "half" ? "3D + N/2" : "4P 4D";
+      const label = r.irDialPreset ? `${factor * 100} % af faseindstillinger` : nsxNeutral === "half" ? "3D + N/2" : "4P 4D";
       if (overloadOk && autoI2 && !autoI2.error && !autoI2.verify) {
         detail = `${label}: Ir,N = ${fmtA(ir.value * factor)}; Isd,N = ${fmtA(autoI2.value * factor)}`;
       } else {
         detail = `${label}: faseindstillinger skal først være gyldige`;
       }
     }
-    const neutralRange = $("nsxNeutralChoice").querySelector('option[value="half"]').disabled ? "OFF / 100 %" : "OFF / 50 % / 100 %";
+    const neutralRange = $("nsxNeutralChoice").querySelector('option[value="half"]').disabled ? (r.irDialPreset ? "OFF / 100 % / OSN" : "OFF / 100 %") : (r.irDialPreset ? "OFF / 50 % / 100 % / OSN" : "OFF / 50 % / 100 %");
     rows.push(`<tr><td>Neutral</td><td>${neutralRange}</td><td>${detail}</td></tr>`);
     out.push(`Neutral: ${detail}`);
   }
@@ -7394,13 +7403,19 @@ function render() {
     }
   }
   if (s.series === "ComPacT NSXm" && p === "4P") {
-    const neutral = "Ikke afklaret: identificér neutralbeskyttelsen på den konkrete 4P-bryder.";
-    rows.push(`<tr><td>Neutral</td><td>4P-variant ikke identificeret</td><td>${neutral}</td></tr>`);
-    out.push(`Neutral: ${neutral}`);
+    if (r.name === "MicroLogic 4.1") {
+      const detail = "Frame- og produktvariant er ikke entydigt identificeret.";
+      rows.push(`<tr><td>Produktvariant</td><td>4P-variant ikke identificeret</td><td>${detail}</td></tr>`);
+      out.push(`Produktvariant: ${detail}`);
+    } else {
+      const detail = "Ikke afklaret: identificér neutralbeskyttelsen på den konkrete 4P-bryder.";
+      rows.push(`<tr><td>Neutral</td><td>4P-variant ikke identificeret</td><td>${detail}</td></tr>`);
+      out.push(`Neutral: ${detail}`);
+    }
   }
   if (s.series === "ComPacT NSX" && r.irDialPreset && p === "4P") {
-    rows.push('<tr><td>Neutral</td><td>4P</td><td>Ikke modelleret: kontrollér den faktiske neutralbeskyttelse.</td></tr>');
-    out.push("Neutral: Ikke modelleret; kontrollér den faktiske neutralbeskyttelse.");
+    rows.push('<tr><td>Neutral, begrænsning</td><td>OSN</td><td>OSN er ikke fuldt modelleret; kontrollér den konkrete udløser.</td></tr>');
+    out.push("Neutral, begrænsning: OSN er ikke fuldt modelleret; kontrollér den konkrete udløser.");
   }
   if (s.series === "ComPacT NSX" && r.name === "TM-D" && p === "4P") {
     rows.push('<tr><td>Neutral</td><td>4P</td><td>Ikke identificeret: kontrollér den konkrete relæudførelse.</td></tr>');
