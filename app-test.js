@@ -3322,6 +3322,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("ComPacT NS brydervariant og Icu ved 415 V er ikke entydigt identificeret.");
   if (S().brand === "Siemens" && S().series === "3WA" && F().frame === "3WA13 Size 3" && C()[0] === "E")
     missing.push("3WA13 E Icu ved 415 V er ikke entydig i producentkilderne; identificér den konkrete variant.");
+  if (S().brand === "Siemens" && S().series === "3WL" && F().frame === "3WL Size III" && C()[0] === "B")
+    missing.push("3WL Size III klasse B og Icu ved 415 V er ikke entydigt identificeret.");
   if (S().series === "MasterPact MTZ" && r.name === "MicroLogic X")
     missing.push("MicroLogic X-variant og dens fulde beskyttelsesfunktioner er ikke identificeret.");
   if (S().brand === "Siemens" && S().series === "3WA")
@@ -6550,11 +6552,14 @@ function nsCapacityUncertain(s, f, c) {
 function effectiveCapacityClass(s, f, c, poles) {
   if (s.brand === "Siemens" && s.series === "3WA" && f.frame === "3WA13 Size 3" && c[0] === "C" && poles === "4P")
     return [c[0], 130];
+  if (s.brand === "Siemens" && s.series === "3WL" && f.frame === "3WL Size III" && c[0] === "C" && poles === "3P")
+    return [c[0], 150];
   return c;
 }
 function capacityUncertain(s, f, c) {
   return nsCapacityUncertain(s, f, c) ||
-    (s.brand === "Siemens" && s.series === "3WA" && f.frame === "3WA13 Size 3" && c[0] === "E");
+    (s.brand === "Siemens" && s.series === "3WA" && f.frame === "3WA13 Size 3" && c[0] === "E") ||
+    (s.brand === "Siemens" && s.series === "3WL" && f.frame === "3WL Size III" && c[0] === "B");
 }
 function nsxDialUncertain(s, r, inA) {
   if (s.series !== "ComPacT NSX") return false;
