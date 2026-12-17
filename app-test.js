@@ -3333,7 +3333,7 @@ function documentationMissingForCurrentSelection() {
   if (S().brand === "Siemens" && S().series === "3VA")
     missing.push("3VA neutral, relæfunktioner og fysisk udløserversion er ikke fuldt identificeret.");
   if (S().series === "ComPacT NSXm" && P() === "4P")
-    missing.push("Neutralbeskyttelse for NSXm 4P er ikke identificeret.");
+    missing.push(r.name === "MicroLogic 4.1" ? "NSXm frame- og produktvariant er ikke entydigt identificeret i producentkilderne." : "Neutralbeskyttelse for NSXm 4P er ikke identificeret.");
   if (S().series === "ComPacT NSXm" && r.name === "MicroLogic 4.1" &&
       (!st.rcdEnabled || st.rcdDevice !== 0 || st.rcdType === 0))
     missing.push("Vælg den fysiske fejlstrømstype A eller AC og dens indstillinger.");
@@ -3377,14 +3377,16 @@ const nsxNeutralState = { key: "", value: "" };
 function renderNsxNeutralControl(s, f, r, inA, poles) {
   const panel = $("nsxNeutralPanel");
   const choice = $("nsxNeutralChoice");
-  const eligible = s.series === "ComPacT NSX" && poles === "4P" &&
+  const isNsx = s.series === "ComPacT NSX" &&
     ["MicroLogic 2.2", "MicroLogic 2.3", "MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3"].includes(r.name);
+  const isNsxm = s.series === "ComPacT NSXm" && r.name === "MicroLogic 4.1";
+  const eligible = poles === "4P" && (isNsx || isNsxm);
   const key = [s.brand, s.series, f.frame, r.name, inA, poles].join("|");
   if (key !== nsxNeutralState.key) {
     nsxNeutralState.key = key;
     nsxNeutralState.value = "";
   }
-  const halfUnavailable = eligible && r.name === "MicroLogic Vigi 4.2" && inA === 40;
+  const halfUnavailable = eligible && ((r.name === "MicroLogic Vigi 4.2" && inA === 40) || (isNsxm && inA < 100));
   const halfOption = choice.querySelector('option[value="half"]');
   halfOption.disabled = halfUnavailable;
   halfOption.hidden = halfUnavailable;
@@ -6961,7 +6963,7 @@ function render() {
   const noActiveShortProtection =
     !!r.physicalDipThresholds && !shortFunctionPending && !hasActiveShortProtection;
   st.documentationIssues = [];
-  if (nsxNeutral === "") st.documentationIssues.push("Vælg faktisk neutralindstilling for NSX 4P.");
+  if (nsxNeutral === "") st.documentationIssues.push("Vælg faktisk neutralindstilling for 4P.");
   const addCalculationError = (label, calculation) => {
     if (!calculation || !calculation.error) return;
     const issue = `Ugyldig ${label}-indstilling.`;
@@ -7358,7 +7360,8 @@ function render() {
         detail = `${label}: faseindstillinger skal først være gyldige`;
       }
     }
-    rows.push(`<tr><td>Neutral</td><td>OFF / 50 % / 100 %</td><td>${detail}</td></tr>`);
+    const neutralRange = $("nsxNeutralChoice").querySelector('option[value="half"]').disabled ? "OFF / 100 %" : "OFF / 50 % / 100 %";
+    rows.push(`<tr><td>Neutral</td><td>${neutralRange}</td><td>${detail}</td></tr>`);
     out.push(`Neutral: ${detail}`);
   }
   if (s.series === "MasterPact MTZ" && r.name === "MicroLogic X") {
