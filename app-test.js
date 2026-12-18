@@ -2989,6 +2989,8 @@ function fmtNamedFactor(value, decimals) {
   return fmt((Math.round(n * 100) / 100).toFixed(2));
 }
 function namedStepLabel(step) {
+  if (isN(step.calculated) && Math.abs(step.value - step.calculated) > 0.000001)
+    return `${step.name} (ABB-tabel: ${fmtAUnit(step.value)}; appens faktor ${fmtNamedFactor(step.factor, step.factorDecimals)} × In = ${fmtAUnit(step.calculated)})`;
   return `${step.name} (${fmtNamedFactor(step.factor, step.factorDecimals)} × In) = ${fmtAUnit(step.value)}`;
 }
 function namedStepsFromValues(values, inA, fixedFactors) {
@@ -2998,6 +3000,7 @@ function namedStepsFromValues(values, inA, fixedFactors) {
     value,
     factor: fixedFactors ? fixedFactors[index] : Number((value / inA).toFixed(6)),
     factorDecimals: fixedFactors ? 2 : undefined,
+    calculated: fixedFactors ? settingAmpValue(inA * fixedFactors[index]) : undefined,
   }));
 }
 function namedStepsHtml(steps, selectedIndex = -1) {
@@ -6927,6 +6930,20 @@ function render() {
     } else {
       irFactors = chosen.ir;
       ir = best(bases, irFactors, desired);
+    }
+  }
+  if (tmLSteps) {
+    const tableChoice = namedStepSelectionByLimit(tmLSteps, desired);
+    const calculatedIndex = ir && !ir.error && !ir.verify ? abbTmSelectedLIndex(ir) : -1;
+    const tableIndex = tableChoice && !tableChoice.error ? tableChoice.index : -1;
+    const differs = calculatedIndex >= 0
+      ? Math.abs(ir.value - tmLSteps[calculatedIndex].value) > 0.000001
+      : ir && ir.error && Math.abs(ir.minValue - tmLSteps[0].value) > 0.000001;
+    if (calculatedIndex !== tableIndex || differs) {
+      ir = {
+        verify: true,
+        status: "ABB-tabel og faktorberegning afviger. Den faktiske I1-indstilling skal afklares med ABB for det konkrete relæ.",
+      };
     }
   }
   renderRelaySuggestion(s, f, r, inA, p, desired, ir);
