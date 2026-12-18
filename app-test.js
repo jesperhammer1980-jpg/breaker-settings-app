@@ -6972,6 +6972,8 @@ function render() {
   const noActiveShortProtection =
     !!r.physicalDipThresholds && !shortFunctionPending && !hasActiveShortProtection;
   st.documentationIssues = [];
+  if (s.series === "ComPacT NS" && selectedTr === 0.5)
+    st.documentationIssues.push("tr 0,5 s har variantafhængig referenceværdi ved 6 × Ir; identificér relæet og kontrollér karakteristikken.");
   if (nsxNeutral === "") st.documentationIssues.push("Vælg faktisk neutralindstilling for 4P.");
   if (nsxNeutral === "osn") st.documentationIssues.push("OSN-neutralbeskyttelse er ikke understøttet; kontrollér det konkrete relæ.");
   const addCalculationError = (label, calculation) => {
@@ -7126,6 +7128,12 @@ function render() {
         `<tr><td>${lbl.time}</td><td>${range(trValues, tr, secondsFmt)}</td><td>${secondsFmt(tr)}</td></tr>`,
       );
       out.push(lbl.time + ": " + secondsFmt(tr));
+      if (s.series === "ComPacT NS" && tr === 0.5) {
+        const basic = r.name === "MicroLogic 2.0" ? "Basic" : r.name === "MicroLogic 7.0" ? "P (standardkurve)" : "Basic/P (standardkurve)";
+        const detail = `Indstilling 0,5 s: ved 6 × Ir angiver Schneider ${basic} 0,7 s (0 til -40 %) og A/E 0,5 s (0 til -20 %). Identificér relævariant og kontrollér karakteristikken.`;
+        rows.push(`<tr><td>tr reference</td><td>6 × Ir, kold tilstand</td><td>${detail}</td></tr>`);
+        out.push(`tr reference: ${detail}`);
+      }
     }
   }
   if (r.shortCircuitSelector) {
