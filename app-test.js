@@ -7413,6 +7413,13 @@ function render() {
       out.push(`Neutral: ${detail}`);
     }
   }
+  if (s.series === "ComPacT NSX" && r.irDialPreset && p === "3P") {
+    const detail = r.name.includes("Vigi 7.")
+      ? "Separat neutraloverstrømsbeskyttelse via ENCT er ikke angivet for MicroLogic 7 3P i producentens manual."
+      : "Eventuel ekstern neutraltransformer (ENCT) og dens indstillinger er ikke identificeret.";
+    rows.push(`<tr><td>Neutral</td><td>3P</td><td>${detail}</td></tr>`);
+    out.push(`Neutral: ${detail}`);
+  }
   if (s.series === "ComPacT NSX" && r.irDialPreset && p === "4P") {
     rows.push('<tr><td>Neutral, begrænsning</td><td>OSN</td><td>OSN er ikke fuldt modelleret; kontrollér den konkrete udløser.</td></tr>');
     out.push("Neutral, begrænsning: OSN er ikke fuldt modelleret; kontrollér den konkrete udløser.");
