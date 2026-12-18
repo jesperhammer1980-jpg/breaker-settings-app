@@ -183,6 +183,7 @@ official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; LVPED221001EN B-24 (PDF p.58
       "**V** = parameter kontrolleret mod primaerkilde for den specificerede afgraensning; **D** = delvist undersoegt eller kendt hul; **A** = afventer undersoegelse, herunder om parameteren overhovedet findes. Eksisterende sourceNote er ikke i sig selv bevis for verifikation. 'V' betyder ikke, at hele relaeet, neutralvariant eller den konkrete installation er verificeret.",
       "",
       "Naevner: én raekke pr. unik serie/relaetype og 13 kontrolfelter pr. raekke, ogsaa hvor funktionens anvendelighed endnu ikke er afklaret. Tallene er derfor en konservativ status for kontrolfelter, ikke en procentdel af individuelt fysisk verificerede traek, ratings eller installationer.",
+      "Den faelles Ir-graensekontrol er testet ved og umiddelbart under mulige trin for baade drejeknap og finjustering. Dette er beregningsregression og giver ikke i sig selv producentverifikation af relaeernes fysiske trin.",
       "",
       `- Helt verificerede relae-typer: 0/${entries.length} (0 %); fuld status kraever alle relevante felter og alle kombinationer.`,
       `- Dokumenteret V i kontrolfelter: ${verified}/${total} (${(verified/total*100).toFixed(2)} %); D og A er ikke taelt som verificeret.`,

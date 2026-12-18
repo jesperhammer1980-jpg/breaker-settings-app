@@ -2849,7 +2849,7 @@ function best(bases, factors, desired) {
         diff = desired - value,
         candidate = { base, factor: f, value, diff, desired };
       if (!lowest || candidate.value < lowest.value) lowest = candidate;
-      if (candidate.value > desired + eps) continue;
+      if (candidate.value > desired) continue;
       if (!out) {
         out = candidate;
         continue;
@@ -2898,9 +2898,14 @@ function bestFineIr(bases, cfg, desired) {
     const base = settingAmpValue(rawBase);
     if (base < minimum - eps) continue;
     const highest = Math.min(base, desired);
-    const stepCount = Math.floor((highest - minimum + eps) / step);
+    let stepCount = Math.floor((highest - minimum + eps) / step);
     if (stepCount < 0) continue;
-    const value = settingAmpValue(minimum + stepCount * step);
+    let value = settingAmpValue(minimum + stepCount * step);
+    while (stepCount >= 0 && value > highest) {
+      stepCount--;
+      value = settingAmpValue(minimum + stepCount * step);
+    }
+    if (stepCount < 0) continue;
     const candidate = {
       base,
       factor: value / base,
