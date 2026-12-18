@@ -1463,7 +1463,7 @@ const DATA = [
         tsd: SCHNEIDER_TSD_10IR,
         ii: [2, 3, 4, 6, 8, 10, 12, 15],
         sourceNote:
-          "Schneider Electric ComPacT NS MicroLogic guide DOCA0217EN, MicroLogic 5.0 protection setting tables: Ir, tr, Isd and Ii values verified.",
+          "Schneider Electric DOCA0217EN and DOCA0219EN: Basic and P have different setting methods; the physical MicroLogic 5.0 variant and P fine adjustments are not identified.",
       },
       {
         name: "MicroLogic 6.0",
@@ -1473,7 +1473,7 @@ const DATA = [
         tsd: SCHNEIDER_TSD_10IR,
         ii: [2, 3, 4, 6, 8, 10, 12, 15],
         sourceNote:
-          "Schneider Electric ComPacT NS MicroLogic guide DOCA0217EN, MicroLogic 6.0 protection setting tables: Ir, tr, Isd and Ii values verified.",
+          "Schneider Electric DOCA0217EN and DOCA0219EN: Basic and P have different setting methods; the physical MicroLogic 6.0 variant and P fine adjustments are not identified.",
       },
       {
         name: "MicroLogic 7.0",
@@ -1483,7 +1483,7 @@ const DATA = [
         tsd: SCHNEIDER_TSD_10IR,
         ii: [2, 3, 4, 6, 8, 10, 12, 15],
         sourceNote:
-          "Schneider Electric ComPacT NS MicroLogic A/E User Guide DOCA0218EN-00, MicroLogic 7.0 A setting and current-protection tables: Ir, tr, Isd and Ii values verified.",
+          "Schneider Electric DOCA0218EN and DOCA0219EN: A and P have different setting methods; the physical MicroLogic 7.0 variant and P fine adjustments are not identified.",
       },
     ],
     irSettingTypes: [
@@ -3359,6 +3359,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("Fejlstrømsfunktion og ekstern sensor er ikke modelleret.");
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0"].includes(r.name))
     missing.push("Ii-trin og OFF afhænger af den ikke identificerede MicroLogic-variant.");
+  if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
+    missing.push("MicroLogic-varianten er ikke identificeret; P-varianten har yderligere tr- og Isd-trin.");
   if (["MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3", "MicroLogic Vigi 7.2 E-AL", "MicroLogic Vigi 7.3 E"].includes(r.name) && !st.rcdEnabled)
     missing.push("Vælg den faktiske indstilling for den indbyggede fejlstrømsfunktion, inklusive eventuel OFF.");
   if (r.residualCurrent?.alarmOnly && st.rcdEnabled && st.rcdDevice !== 0)
@@ -7443,6 +7445,11 @@ function render() {
   if (s.series === "ComPacT NS" && r.name === "MicroLogic 7.0") {
     rows.push('<tr><td>Fejlstrøm</td><td>Ekstern sensor</td><td>Indstillinger og sensor er ikke modelleret.</td></tr>');
     out.push("Fejlstrøm: Indstillinger og ekstern sensor er ikke modelleret.");
+  }
+  if (s.series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name)) {
+    const detail = "Relævarianten er ikke identificeret. MicroLogic P har yderligere tr- og Isd-trin, som ikke vises.";
+    rows.push(`<tr><td>Relævariant</td><td>Ikke identificeret</td><td>${detail}</td></tr>`);
+    out.push(`Relævariant: ${detail}`);
   }
   if (s.series === "ComPacT NSX" && /^MicroLogic 6\./.test(r.name)) {
     rows.push('<tr><td>G</td><td>Jordfejl</td><td>Ig/tg er ikke modelleret.</td></tr>');
