@@ -3339,6 +3339,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("Vælg den fysiske fejlstrømstype A eller AC og dens indstillinger.");
   if (S().series === "ComPacT NSX" && r.name === "TM-D" && P() === "4P")
     missing.push("Neutralbeskyttelse for NSX TM-D 4P er ikke identificeret.");
+  if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 4.2" && rating() === 40 && P() === "4P")
+    missing.push("Vigi 4.2 40 A: producentkilderne er uenige om 50 % neutral; identificér og kontrollér den konkrete relæfront.");
   if (S().brand === "ABB" && S().series === "Tmax XT" && ["TMD", "TMA"].includes(r.name) && P() === "4P")
     missing.push("Neutralbeskyttelse for ABB TMD/TMA 4P er ikke identificeret.");
   if (S().brand === "ABB" && (S().series === "Emax 2" || (S().series === "Tmax XT" && ["Ekip Touch", "Ekip Hi-Touch"].includes(r.name))))
@@ -7382,6 +7384,11 @@ function render() {
     const neutralRange = $("nsxNeutralChoice").querySelector('option[value="half"]').disabled ? (r.irDialPreset ? "OFF / 100 % / OSN" : "OFF / 100 %") : (r.irDialPreset ? "OFF / 50 % / 100 % / OSN" : "OFF / 50 % / 100 %");
     rows.push(`<tr><td>Neutral</td><td>${neutralRange}</td><td>${detail}</td></tr>`);
     out.push(`Neutral: ${detail}`);
+  }
+  if (s.series === "ComPacT NSX" && r.name === "MicroLogic Vigi 4.2" && inA === 40 && p === "4P") {
+    const detail = "Producentkilderne er uenige om 50 % neutral. Kontrollér den konkrete relæfront; dokumentation kan ikke kopieres.";
+    rows.push(`<tr><td>Neutral, kildeforskel</td><td>Vigi 4.2 40 A</td><td>${detail}</td></tr>`);
+    out.push(`Neutral, kildeforskel: ${detail}`);
   }
   if (s.series === "MasterPact MTZ" && r.name === "MicroLogic X") {
     rows.push('<tr><td>Relævariant</td><td>MicroLogic X</td><td>Ikke identificeret. Isd/tsd/Ii gælder kun 5.0/6.0/7.0 X; yderligere funktioner kan mangle.</td></tr>');
