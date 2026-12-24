@@ -3354,6 +3354,10 @@ function documentationMissingForCurrentSelection() {
     missing.push("Vigi 4.2 40 A: producentkilderne er uenige om 50 % neutral; identificér og kontrollér den konkrete relæfront.");
   if (S().brand === "ABB" && S().series === "Tmax XT" && ["TMD", "TMA"].includes(r.name) && P() === "4P")
     missing.push("Neutralbeskyttelse for ABB TMD/TMA 4P er ikke identificeret.");
+  if (S().brand === "ABB" && S().series === "Tmax XT" &&
+      ((F().frame === "XT7" && ["Ekip Dip LS/I", "Ekip Dip LIG", "Ekip Dip LSI", "Ekip Dip LSIG"].includes(r.name)) ||
+       (F().frame === "XT5" && ["Ekip Dip LSI", "Ekip Dip LSIG"].includes(r.name))))
+    missing.push("ABB rating plug: faktisk In, plugtype og kompatibilitet er ikke identificeret i appen.");
   if (S().brand === "ABB" && (S().series === "Emax 2" || (S().series === "Tmax XT" && ["Ekip Touch", "Ekip Hi-Touch"].includes(r.name))))
     missing.push("ABB relævariant, aktive beskyttelsesfunktioner, neutral og eventuel G er ikke fuldt identificeret.");
   if (S().series === "ComPacT NSX" && r.irDialPreset && P() === "4P")

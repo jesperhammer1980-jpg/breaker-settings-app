@@ -54,6 +54,10 @@ const overrides = {
   "3VA|ETU650 LSI": { Ir:"V", tr:"D", Isd:"D", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
   "3VA|ETU660 LSIG": { Ir:"V", tr:"D", Isd:"D", tsd:"V", Ii:"D", neutral:"D", rating_plug:"D", ratings:"D", poles:"D", physical:"D", calculation:"D", documentation:"D" },
 };
+for (const name of ["TM-D", "MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL", "MicroLogic 2.3", "MicroLogic Vigi 4.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E", "MicroLogic Vigi 7.3 E"]) overrides["ComPacT NSX|" + name].rating_plug = "D";
+for (const name of ["TM-D", "MicroLogic 4.1"]) overrides["ComPacT NSXm|" + name].rating_plug = "D";
+for (const name of ["TMD", "TMA", "Ekip Dip LS/I", "Ekip Dip LIG", "Ekip Dip LSI", "Ekip Dip LSIG", "Ekip Touch", "Ekip Hi-Touch"]) overrides["Tmax XT|" + name].rating_plug = "D";
+for (const name of ["Ekip Dip", "Ekip Touch", "Ekip Hi-Touch"]) overrides["Emax 2|" + name].rating_plug = "D";
 for (const name of ["MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic 2.3", "MicroLogic Vigi 4.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E"]) {
   overrides["ComPacT NSX|" + name].ratings = "V";
 }
@@ -155,6 +159,13 @@ official["ComPacT NSX|MicroLogic Vigi 7.2 E-AL"] += "; DOCA0188EN-03 p.12: AL is
 official["ComPacT NSX|MicroLogic Vigi 7.2 E-AL"] += "; Schneider substitution and technical guide 2021 p.45: 40 A 4P LV433898 / C1047A040 compatible with NSX100-250. TEST adds this rating for 4P only; 3P availability varies between catalogues and actual 40 A setting details need verification, so copy remains blocked. https://ckm-content.se.com/ckmContent/sfc/servlet.shepherd/document/download/0698V00000OuCpRQAV#page=45 ; https://www.se.com/il/en/product/C1047A040/trip-unit-micrologic-7-2-e-al-for-compact-nsx-100-160-250-circuit-breakers-electronic-rating-40a-4-poles-4d/";
 official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; Schneider substitution and technical guide 2021 p.9: 570 A on NSX630; https://se.my.site.com/ckmContent/sfc/servlet.shepherd/document/download/069Kj00000Vmn0nIAB#page=19 ; product https://www.se.com/ng/en/product/C63N47E570/";
 official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; LVPED221001EN B-24 (PDF p.58): Ii 1.5-12 x In in 0.5 x In steps for modelled 400/570 A. The 600/570 A ratings conflict and Ir fine minimum remain unresolved; https://download.se.com/files?filename=Catalog&p_Doc_Ref=LVPED221001EN#page=58";
+for (const name of ["MicroLogic 2.2", "MicroLogic Vigi 4.2", "MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL", "MicroLogic 2.3", "MicroLogic Vigi 4.3", "MicroLogic 5.3 E", "MicroLogic 6.3 E", "MicroLogic Vigi 7.3 E"]) official["ComPacT NSX|" + name] += "; DOCA0140EN-03 Characteristics of MicroLogic Electronic Trip Units describes In as the trip-unit's maximum Ir range, adjustment dials/keypad and whole-unit interchangeability. This is not an explicit confirmation that no separate rating plug exists for every relevant hardware generation; rating_plug remains D. https://productinfo.se.com/compactnsxlegacyuserguide/doca0140-compact-nsx-legacy-user-guide/English/BM_CompactNSXTwin_IEC_354b1ab7_T000226647.xml/%24/TPC_CharacteristicsOfMicroLogicElectronicTripUnits_354b1ab7_T000227052";
+official["ComPacT NSX|TM-D"] += "; DOCA0140EN-03 Thermal-Magnetic Trip Unit Summary describes whole-unit interchangeability for 3/4P with breaking-performance exceptions. It does not by itself establish the existence or absence of a separate rating plug; rating_plug remains D. https://productinfo.se.com/compactnsxlegacyuserguide/doca0140-compact-nsx-legacy-user-guide/English/BM_CompactNSXTwin_IEC_354b1ab7_T000226647.xml/%24/TPC_ThermalMagneticTripUnitSummary_354b1ab7_T000227044";
+for (const name of ["TM-D", "MicroLogic 4.1"]) official["ComPacT NSXm|" + name] += "; LVPED221001EN p.B-4 (PDF p.36) describes a built-in trip unit for both NSXm configurations. Built-in trip unit does not alone prove that all separate rating plugs or sensor components are absent; rating_plug remains D. https://download.se.com/files?filename=Catalog&p_Doc_Ref=LVPED221001EN#page=36";
+for (const name of ["TMD", "TMA"]) official["Tmax XT|" + name] += "; ABB IEC catalog p.3/20 lists thermal-magnetic settings but does not establish whether separate rating plugs exist for every modeled device; rating_plug remains D. https://library.e.abb.com/public/946efedf6071472681c39488ef6b2f12/1SDC210100D0206_Tmax%20XT_IEC_EN_08_2024.pdf#page=58";
+for (const name of ["Ekip Dip LS/I", "Ekip Dip LIG", "Ekip Dip LSI", "Ekip Dip LSIG"]) official["Tmax XT|" + name] += "; ABB IEC catalog p.4/30 documents interchangeable XT7 Ekip Dip rating plugs and, for LSI/LSIG, RC versions at selected ratings. ABB 1SDA101997R1 identifies an XT5 IEC plug for LSI/LSIG. Installed plug and variant are not identified by the app; copy blocked for these combinations. Other frame details remain D. https://library.e.abb.com/public/946efedf6071472681c39488ef6b2f12/1SDC210100D0206_Tmax%20XT_IEC_EN_08_2024.pdf#page=129 ; https://empower.abb.com/ecatalog/ec/EN_CA/p/1SDA101997R1";
+for (const name of ["Ekip Touch", "Ekip Hi-Touch"]) official["Tmax XT|" + name] += "; ABB IEC catalog p.4/24 describes interchangeable XT5/XT7 Ekip Touch rating plugs; XT5 Touch 400 does not accept 500/630 A plugs. Hi-Touch frame-specific compatibility, exact installed hardware and RC options remain D; copy already blocked. https://library.e.abb.com/public/946efedf6071472681c39488ef6b2f12/1SDC210100D0206_Tmax%20XT_IEC_EN_08_2024.pdf#page=123";
+for (const name of ["Ekip Dip", "Ekip Touch", "Ekip Hi-Touch"]) official["Emax 2|" + name] += "; ABB 1SDH001000R0002 p.68 describes rating plugs for all Ekip releases defining In, with RC and L=OFF variants on Touch/Hi-Touch. The installed plug and all compatible variants remain unidentified; copy already blocked. https://library.e.abb.com/public/a1f093f73c194cc5afef19191f242a40/1SDH001000R0002.pdf#page=70";
 (async () => {
   const browser = await chromium.launch({executablePath:"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",headless:true});
   try {
@@ -179,6 +190,8 @@ official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; LVPED221001EN B-24 (PDF p.58
       entries.push({brand:series.brand,series:series.series,name:relay.name,n,state,source,links});
     }
     const verified = entries.reduce((sum,e)=>sum+fields.filter(f=>e.state[f]==="V").length,0);
+    const partial = entries.reduce((sum,e)=>sum+fields.filter(f=>e.state[f]==="D").length,0);
+    const awaiting = entries.reduce((sum,e)=>sum+fields.filter(f=>e.state[f]==="A").length,0);
     const total = entries.length * fields.length;
     const summary = [
       "# Verifikationsmatrix: TEST",
@@ -192,10 +205,13 @@ official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; LVPED221001EN B-24 (PDF p.58
       "",
       `- Helt verificerede relae-typer: 0/${entries.length} (0 %); fuld status kraever alle relevante felter og alle kombinationer.`,
       `- Dokumenteret V i kontrolfelter: ${verified}/${total} (${(verified/total*100).toFixed(2)} %); D og A er ikke taelt som verificeret.`,
+      `- Delvist undersoegt D: ${partial}/${total}; afventer undersoegelse A: ${awaiting}/${total}. D kan ogsaa rumme kendte fejl og dokumentationsmangler.`,
       `- Mulige kombinationer som vist af appens datamodel: ${combinations.length}; dette er ikke bevis for at de alle findes fysisk.`,
       "- Kombinationslisten og kildehenvisninger findes i [CSV-matrixen](VERIFIKATIONSMATRIX-TEST-kombinationer.csv).",
       "",
       "Schneider V-felter omfatter bl.a. NSX TM-D Ir/tr/Ii; NSX MicroLogic 2.2/2.3 og Vigi 4.2/4.3 Io/Ir/tr/Isd/fast tsd-karakteristik/Ii; neutral for 2.2/2.3/4.3 men ikke 4.2; NSX MicroLogic 5/6/7 tr/Isd og Ii hvor viste ratings er dokumenteret; samt NSXm MicroLogic 4.1 Ir/tr/Isd/fast tsd-karakteristik/Ii. Se de efterfoelgende afgraensninger for alle andre V-felter. Ir-drejeknap for 5/6 og 7.2 AL er fortsat D pga. kildekonflikter, og omfatter ikke faerdigverificeret Ir-keypad.",
+      "For elleve NSX- og to NSXm-relaegrupper er rating_plug D: Schneider beskriver indbygget eller udskiftelig udloeserenhed og relaeets In, men det er ikke det samme som at afkraefte eller bekraefte alle separate ratingplugs. Appens manglende plug-valg er heller ikke producentdokumentation.",
+      "For elleve ABB Tmax XT/Emax 2-grupper er rating_plug D: XT7 Ekip Dip, XT5 Ekip Dip LSI/LSIG og Touch samt Emax 2 Ekip har dokumenterede udskiftelige ratingplugs; type, faktisk In og alle varianter er ikke identificeret. XT7 og XT5 LSI/LSIG Ekip Dip spaerrer Kopiér. For TMD/TMA og oevrige frames er plugforhold ikke udledt af fravaer af omtale.",
       "For NSX MicroLogic 5/6/7 betyder Io=V udelukkende, at Ir-drejeknap og Ir-finjustering ikke er en separat Io-funktion af typen MicroLogic 2/4. Det verificerer ikke de enkelte Ir-drejeknaptrin eller finjusteringsgraenser, der forbliver D. For MasterPact MTZ MicroLogic X angiver Io=V alene direkte Ir-indstilling uden separat Io; IO-modulet er digitale ind-/udgange, ikke denne beskyttelsesfunktion. Sensor/ratingkomponenter og variant forbliver uafklarede.",
       "For NSX MicroLogic 2.2/2.3, 5.2/5.3, 6.2/6.3 og Vigi 4.2/4.3 angaar ratings=V den dokumenterede kombination af frame og relaeets maerkestroem. For disse plus TM-D og Vigi 7.3 betyder poles=V udelukkende, at baade 3P og 4P er dokumenteret for de viste ratings. 4P-neutral, brydeklasse og oevrige indstillinger er selvstaendige felter. Vigi 7.2 AL ratings/poles er D: 40 A 4P er tilfoejet, 3P og oevrige variantforhold er uafklarede. Vigi 7.3 ratings forbliver D pga. kildeforskel.",
       "For NSXm MicroLogic 4.1 betyder poles=V alene, at 3P og 4P findes ved 25/50/100/160 A i Schneiders produktreferencer. neutral=V omfatter kun dokumenterede 4P-vaelgertrin pr. rating og deres virkning paa Ir og Isd. Den faktiske position kraever brugervalg; framebetegnelserne varierer i kilderne, ratings/frame og konkret produkt forbliver D, og 4P Kopiér er spaerret.",
@@ -249,6 +265,6 @@ official["ComPacT NSX|MicroLogic Vigi 7.3 E"] += "; LVPED221001EN B-24 (PDF p.58
     const header = ["brand","series","relay","frame","rating_A","poles",...fields,"source_note_or_verified_source","series_documents"];
     fs.writeFileSync("VERIFIKATIONSMATRIX-TEST.md", summary+"\n");
     fs.writeFileSync("VERIFIKATIONSMATRIX-TEST-kombinationer.csv", [header,...combinations].map(row=>row.map(csv).join(",")).join("\n")+"\n");
-    console.log(JSON.stringify({relayTypes:entries.length,fields:total,verifiedFields:verified,combinations:combinations.length}));
+    console.log(JSON.stringify({relayTypes:entries.length,fields:total,verifiedFields:verified,partialFields:partial,awaitingFields:awaiting,combinations:combinations.length}));
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
