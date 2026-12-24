@@ -32,6 +32,7 @@ const stepped = (start, end) => Array.from({ length: Math.round((end - start) * 
           await page.locator("#desired").fill(String(n));
           await page.locator("#desired").dispatchEvent("change");
           for (const poles of ["3P", "4P"]) {
+            if (await page.locator("#poles option").filter({hasText:poles}).isDisabled()) continue;
             await page.selectOption("#poles", { label: poles });
             const data = await page.evaluate(() => ({
               tr: settingValues(R().tr, F(), rating()),

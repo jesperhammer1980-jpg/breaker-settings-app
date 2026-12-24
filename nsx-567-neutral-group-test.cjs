@@ -30,13 +30,16 @@ const assert = require("assert");
           await page.selectOption("#rating", { label });
           await page.locator("#desired").fill(String(rating));
           await page.locator("#desired").dispatchEvent("change");
-          await page.selectOption("#poles", { label: "3P" });
-          assert(await page.locator("#nsxNeutralPanel").isHidden());
+          if (!(await page.locator("#poles option").filter({hasText:"3P"}).isDisabled())) {
+            await page.selectOption("#poles", { label: "3P" });
+            assert(await page.locator("#nsxNeutralPanel").isHidden());
+          }
           await page.selectOption("#poles", { label: "4P" });
           assert(await page.locator("#nsxNeutralPanel").isVisible());
           assert.strictEqual(await page.locator("#nsxNeutralChoice").inputValue(), "");
           assert(await page.locator("#copy").isDisabled());
           for (const choice of ["off", "half", "full", "osn"]) {
+            if (await page.locator(`#nsxNeutralChoice option[value="${choice}"]`).isDisabled()) continue;
             await page.selectOption("#nsxNeutralChoice", choice);
             const output = await page.locator("#output").innerText();
             assert.strictEqual((output.match(/^Neutral:/gm) || []).length, 1, output);

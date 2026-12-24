@@ -1101,10 +1101,11 @@ const DATA = [
         excludedClasses: ["R", "HB1", "HB2", "K"],
         frames: ["NSX100", "NSX160", "NSX250"],
         ratingsByFrame: {
-          NSX100: [100],
-          NSX160: [100, 160],
-          NSX250: [100, 160, 250],
+          NSX100: [40, 100],
+          NSX160: [40, 100, 160],
+          NSX250: [40, 100, 160, 250],
         },
+        polesByRating: { 40: ["4P"] },
         io: SCHNEIDER_NSX_MICROLOGIC_567_IR_DIAL,
         ir: [1],
         irDialPreset: true,
@@ -3324,6 +3325,8 @@ function documentationMissingForCurrentSelection() {
   const missing = [...(st.documentationIssues || [])];
   if (nsxDialUncertain(S(), r, rating()))
     missing.push("MicroLogic Ir-drejeknappens fysiske trin er modstridende i producentkilderne; identificér relæet.");
+  if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 7.2 E-AL" && rating() === 40)
+    missing.push("Vigi 7.2 E-AL 40 A: kontrollér den konkrete relævariant og alle indstillinger; 3P er ikke entydigt dokumenteret.");
   if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 7.3 E" && rating() === 570)
     missing.push("Nedre grænse for Ir-finjustering på Vigi 7.3 E 570 A er ikke verificeret.");
   if (nsCapacityUncertain(S(), F(), C()))
@@ -6681,7 +6684,12 @@ function renderSelectors() {
   if (!rn.includes(st.relay)) st.relay = rn[0] || "";
   fill("relay", rn, st.relay);
   fillIdx("rating", ratings().map(fmtA), st.rating);
+  const allowedPoles = R().polesByRating?.[rating()] || F().poles;
+  if (!allowedPoles.includes(P())) st.poles = F().poles.indexOf(allowedPoles[0]);
   fillIdx("poles", F().poles, st.poles);
+  [...$("poles").options].forEach((option, index) => {
+    option.disabled = !allowedPoles.includes(F().poles[index]);
+  });
 }
 const usageStats = (() => {
   const endpoint = "/api/stats";

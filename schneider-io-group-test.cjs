@@ -30,6 +30,7 @@ const assert = require("assert");
           await page.locator("#desired").fill(String(Number.parseInt(label, 10)));
           await page.locator("#desired").dispatchEvent("change");
           for (const poles of ["3P", "4P"]) {
+            if (await page.locator("#poles option").filter({hasText:poles}).isDisabled()) continue;
             await page.selectOption("#poles", { label: poles });
             for (const method of ["Calculated settings", "Minimum settings"]) {
               await page.selectOption("#method", { label: method });

@@ -40,6 +40,7 @@ const expected = ["0 s - I²t OFF", "0,1 s - I²t OFF", "0,2 s - I²t OFF", "0,3
             for (const rating of ratings) {
               select("rating",rating);
               for (const poles of ["3P","4P"]) {
+                if ([...document.querySelectorAll("#poles option")].find(o=>o.textContent.trim()===poles)?.disabled) continue;
                 select("poles",poles);
                 for (const method of ["Calculated settings","Minimum settings"]) {
                   select("method",method);

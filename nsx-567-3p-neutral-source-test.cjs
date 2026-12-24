@@ -27,6 +27,7 @@ const assert = require("assert");
         await page.selectOption("#relay", { label: relay });
         for (const rating of await page.locator("#rating option").allTextContents()) {
           await page.selectOption("#rating", { label: rating });
+          if (await page.locator("#poles option").filter({hasText:"3P"}).isDisabled()) continue;
           await page.selectOption("#poles", { label: "3P" });
           for (const method of ["Calculated settings", "Minimum settings"]) {
             await page.selectOption("#method", { label: method });
