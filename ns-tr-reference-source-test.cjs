@@ -34,9 +34,13 @@ const assert = require("assert");
               const warning = document.getElementById("documentationWarning").textContent;
               if (!output.includes(`tr: ${tr === "0.5" ? "0,5" : "1"}s`)) failures.push([F().frame, R().name, P(), tr, "setting"]);
               if (tr === "0.5") {
-                if (!output.includes("0,7 s (0 til -40 %)") || !output.includes("A/E 0,5 s (0 til -20 %)")) failures.push([F().frame, R().name, P(), tr, "reference"]);
+                const ae = R().name === "MicroLogic 7.0" ? "A" : "A/E";
+                if (!output.includes("0,7 s (0 til -40 %)") || !output.includes(`${ae} 0,5 s (0 til -20 %)`)) failures.push([F().frame, R().name, P(), tr, "reference"]);
+                if (!output.includes("Ved 7,2 × Ir") || !output.includes("0,7 s (0 til -60 %)") || !output.includes(`${ae} 0,34 s (0 til -20 %)`) || !document.getElementById("rows").innerText.includes("0,34 s (0 til -20 %)")) failures.push([F().frame, R().name, P(), tr, "7.2 reference"]);
                 if (!document.getElementById("copy").disabled || !warning.includes("variantafhængig referenceværdi")) failures.push([F().frame, R().name, P(), tr, "copy guard"]);
               } else if (output.includes("tr reference:")) failures.push([F().frame, R().name, P(), tr, "stale reference"]);
+              const pFamily = ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(R().name);
+              if (warning.includes("IDMTL deaktiverer neutralens overbelastningsbeskyttelse") !== pFamily) failures.push([F().frame, R().name, P(), tr, "IDMTL guard"]);
               count++;
             }
           }

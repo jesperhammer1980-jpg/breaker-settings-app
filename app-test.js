@@ -3407,7 +3407,7 @@ function documentationMissingForCurrentSelection() {
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0"].includes(r.name))
     missing.push("Ii-trin og OFF afhænger af den ikke identificerede MicroLogic-variant.");
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
-    missing.push("MicroLogic-varianten er ikke identificeret; P-varianten har yderligere Ir-finjustering samt tr- og Isd-trin.");
+    missing.push("MicroLogic-varianten er ikke identificeret; P-varianten har yderligere Ir-finjustering samt tr- og Isd-trin. IDMTL deaktiverer neutralens overbelastningsbeskyttelse.");
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
     missing.push("P-variantens langtidsoverstrømskurve og øvrige beskyttelsesfunktioner er ikke identificeret.");
   if (["MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3", "MicroLogic Vigi 7.2 E-AL", "MicroLogic Vigi 7.3 E"].includes(r.name) && !st.rcdEnabled)
@@ -7213,7 +7213,8 @@ function render() {
       out.push(lbl.time + ": " + secondsFmt(tr) + trRef);
       if (s.series === "ComPacT NS" && tr === 0.5) {
         const basic = r.name === "MicroLogic 2.0" ? "Basic" : r.name === "MicroLogic 7.0" ? "P (standardkurve)" : "Basic/P (standardkurve)";
-        const detail = `Indstilling 0,5 s: ved 6 × Ir angiver Schneider ${basic} 0,7 s (0 til -40 %) og A/E 0,5 s (0 til -20 %). Identificér relævariant og kontrollér karakteristikken.`;
+        const ae = r.name === "MicroLogic 7.0" ? "A" : "A/E";
+        const detail = `Indstilling 0,5 s: ved 6 × Ir angiver Schneider ${basic} 0,7 s (0 til -40 %) og ${ae} 0,5 s (0 til -20 %). Ved 7,2 × Ir angives ${basic} 0,7 s (0 til -60 %) og ${ae} 0,34 s (0 til -20 %). Identificér relævariant og kontrollér karakteristikken.`;
         rows.push(`<tr><td>tr reference</td><td>6 × Ir, kold tilstand</td><td>${detail}</td></tr>`);
         out.push(`tr reference: ${detail}`);
       }
