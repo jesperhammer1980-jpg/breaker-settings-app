@@ -14,9 +14,11 @@ const assert = require("assert");
     await page.goto(process.argv[2] || pathToFileURL(path.resolve("test.html")).href);
     await page.selectOption("#brand", { label: "Schneider Electric" });
     await page.selectOption("#series", { label: "ComPacT NS" });
-    const result = await page.evaluate(() => {
+    const result = await page.evaluate(async () => {
       const failures = [];
       let count = 0;
+      let writes = 0;
+      Object.defineProperty(navigator, "clipboard", { configurable:true, value:{ writeText:async()=>{writes++;} } });
       const change = (id, value) => {
         const el = document.getElementById(id);
         el.value = value;
@@ -33,11 +35,16 @@ const assert = require("assert");
               change("method", method);
               const output = document.getElementById("output").textContent;
               const warning = document.getElementById("documentationWarning").textContent;
-              const hasDetail = output.includes("MicroLogic P har yderligere tr- og Isd-trin");
+              const hasDetail = output.includes("MicroLogic P har Ir-finjustering i 1 A-trin samt yderligere tr- og Isd-trin");
               if (hasDetail !== isPFamily) failures.push([F().frame, R().name, P(), method, "wrong variant notice"]);
+              if (isPFamily && !document.getElementById("rows").innerText.includes("Ir-finjustering i 1 A-trin")) failures.push([F().frame, R().name, P(), method, "missing table notice"]);
               const curveDetail = "Hvis IDMTL er valgt, er neutralens langtidsoverstrømsbeskyttelse frakoblet";
               if (output.includes(curveDetail) !== isPFamily || document.getElementById("rows").innerText.includes(curveDetail) !== isPFamily) failures.push([F().frame, R().name, P(), method, "wrong IDMTL notice"]);
-              if (isPFamily && (!document.getElementById("copy").disabled || !warning.includes("P-varianten har yderligere tr- og Isd-trin"))) failures.push([F().frame, R().name, P(), method, "copy guard"]);
+              if (isPFamily && (!document.getElementById("copy").disabled || !warning.includes("P-varianten har yderligere Ir-finjustering samt tr- og Isd-trin"))) failures.push([F().frame, R().name, P(), method, "copy guard"]);
+              if (isPFamily) {
+                await document.getElementById("copy").onclick();
+                if (writes !== 0) failures.push([F().frame, R().name, P(), method, "clipboard write"]);
+              }
               count++;
             }
           }

@@ -3389,7 +3389,7 @@ function documentationMissingForCurrentSelection() {
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0"].includes(r.name))
     missing.push("Ii-trin og OFF afhænger af den ikke identificerede MicroLogic-variant.");
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
-    missing.push("MicroLogic-varianten er ikke identificeret; P-varianten har yderligere tr- og Isd-trin.");
+    missing.push("MicroLogic-varianten er ikke identificeret; P-varianten har yderligere Ir-finjustering samt tr- og Isd-trin.");
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
     missing.push("P-variantens langtidsoverstrømskurve og øvrige beskyttelsesfunktioner er ikke identificeret.");
   if (["MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3", "MicroLogic Vigi 7.2 E-AL", "MicroLogic Vigi 7.3 E"].includes(r.name) && !st.rcdEnabled)
@@ -7531,7 +7531,7 @@ function render() {
     out.push("Fejlstrøm: Indstillinger og ekstern sensor er ikke modelleret.");
   }
   if (s.series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name)) {
-    const detail = "Relævarianten er ikke identificeret. MicroLogic P har yderligere tr- og Isd-trin, som ikke vises.";
+    const detail = "Relævarianten er ikke identificeret. MicroLogic P har Ir-finjustering i 1 A-trin samt yderligere tr- og Isd-trin, som ikke vises.";
     rows.push(`<tr><td>Relævariant</td><td>Ikke identificeret</td><td>${detail}</td></tr>`);
     out.push(`Relævariant: ${detail}`);
     const curveDetail = "MicroLogic P kan have alternative langtidskurver og yderligere beskyttelser. Hvis IDMTL er valgt, er neutralens langtidsoverstrømsbeskyttelse frakoblet. Kontrollér den konkrete variant og kurve.";
