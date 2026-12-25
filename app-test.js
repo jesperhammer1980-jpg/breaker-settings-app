@@ -2942,15 +2942,16 @@ function bestDialOrFineIr(bases, factors, cfg, desired) {
   if (fine.error) return fine;
   return fineIrImprovesOnDial(fine, dial) ? fine : dial;
 }
-function under(factors, base, limit) {
+function under(factors, base, limit, normalizeAmps = false) {
   if (!factors || !factors.length) return null;
   if (!factors.every(isN)) return { verify: true, status: statusText(factors) };
-  const min = factors[0] * base;
+  const ampValue = (factor) => normalizeAmps ? settingAmpValue(factor * base) : factor * base;
+  const min = ampValue(factors[0]);
   if (min > limit)
     return { error: true, factor: factors[0], value: min, limit };
   let out = null;
   for (const f of factors) {
-    const value = f * base;
+    const value = ampValue(f);
     if (value <= limit && (!out || value > out.value))
       out = { factor: f, value };
   }
@@ -6978,7 +6979,7 @@ function render() {
   const shortBaseValue = isdUsesIn ? inA : ir && ir.value;
   const autoI2 =
     overloadOk && isdValues && isdValues.length && isdValues.every(isN)
-      ? under(isdValues, shortBaseValue, ikmin * 1000 * 0.8)
+      ? under(isdValues, shortBaseValue, ikmin * 1000 * 0.8, s.series === "3VA" && r.name === "ETU850 LSI")
       : null;
   const i2Dip = renderDipThresholdControl(
     "i2Panel",
@@ -7001,7 +7002,7 @@ function render() {
   const nsxNeutral = renderNsxNeutralControl(s, f, r, inA, p);
   // Keep documented textual I3 data on the existing verification path; only
   // the Ekip Dip control itself requires numeric, physically selectable steps.
-  const autoI3 = under(iiValues, inA, iiLimit);
+  const autoI3 = under(iiValues, inA, iiLimit, s.series === "3VA" && r.name === "ETU850 LSI");
   const i3Dip = renderDipThresholdControl(
     "i3Panel",
     "i3Choice",
