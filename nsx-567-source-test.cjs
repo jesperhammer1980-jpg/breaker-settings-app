@@ -35,7 +35,7 @@ const ii = (max) => Array.from({length:(max-1.5)*2+1}, (_,i) => 1.5+i*0.5);
       ["NSX250","MicroLogic Vigi 7.2 E-AL",250,12],
       ["NSX400","MicroLogic 5.3 E",400,12],
       ["NSX630","MicroLogic 6.3 E",630,11],
-      ["NSX630","MicroLogic Vigi 7.3 E",570,12],
+      ["NSX630","MicroLogic Vigi 7.3 E",570,null],
     ]) {
       await page.selectOption("#frame",{label:frame});
       await page.selectOption("#relay",{label:relay});
@@ -49,7 +49,7 @@ const ii = (max) => Array.from({length:(max-1.5)*2+1}, (_,i) => 1.5+i*0.5);
       }));
       assert.deepStrictEqual(actual.tr,[0.5,1,2,4,8,16],relay+" tr");
       assert.deepStrictEqual(actual.isd,isd,relay+" Isd");
-      if (max === null) assert.deepStrictEqual(actual.ii,["Ikke dokumenteret af producent"],relay+" Ii");
+      if (max === null) assert.deepStrictEqual(actual.ii,["Uafklaret: Schneider angiver både 11 og 12 × In som øvre Ii-grænse"],relay+" Ii");
       else assert.deepStrictEqual(actual.ii,ii(max),relay+" Ii");
       if (relay === "MicroLogic Vigi 7.2 E-AL")
         assert.deepStrictEqual(actual.dial,[100,110,125,140,175,200,225,250]);
@@ -59,8 +59,17 @@ const ii = (max) => Array.from({length:(max-1.5)*2+1}, (_,i) => 1.5+i*0.5);
         assert((await page.evaluate(()=>documentationMissingForCurrentSelection())).some(s=>s.includes("Nedre grænse for Ir-finjustering")));
         for (const pole of ["3P", "4P"]) {
           await page.selectOption("#poles",{label:pole});
-          assert.deepStrictEqual(await page.evaluate(()=>settingValues(R().ii,F(),rating())),ii(12));
+          assert.deepStrictEqual(await page.evaluate(()=>settingValues(R().ii,F(),rating())),["Uafklaret: Schneider angiver både 11 og 12 × In som øvre Ii-grænse"]);
+          assert.match(await page.locator("#output").innerText(),/Uafklaret: Schneider angiver både 11 og 12/);
           assert(await page.locator("#copy").isDisabled());
+          assert((await page.evaluate(()=>documentationMissingForCurrentSelection())).some(x=>x.includes("11 og 12")));
+          const writes=await page.evaluate(async()=>{
+            let count=0;
+            Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{count++;}}});
+            await document.getElementById("copy").onclick();
+            return count;
+          });
+          assert.strictEqual(writes,0,"unresolved Ii cannot be copied");
         }
       }
       assert.strictEqual(actual.tsd.length,9,relay+" tsd");

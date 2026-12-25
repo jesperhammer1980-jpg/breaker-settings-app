@@ -42,7 +42,9 @@ const stepped = (start, end) => Array.from({ length: Math.round((end - start) * 
             }));
             assert.deepStrictEqual(data.tr, [0.5, 1, 2, 4, 8, 16]);
             assert.deepStrictEqual(data.isd, stepped(1.5, 10));
-            assert.deepStrictEqual(data.ii, stepped(1.5, n <= 160 ? 15 : n === 630 ? 11 : 12));
+            assert.deepStrictEqual(data.ii, n === 570 && relay === "MicroLogic Vigi 7.3 E"
+              ? ["Uafklaret: Schneider angiver både 11 og 12 × In som øvre Ii-grænse"]
+              : stepped(1.5, n <= 160 ? 15 : n === 630 ? 11 : 12));
             assert.deepStrictEqual(data.tsd, [
               "0 s - I²t OFF", "0,1 s - I²t OFF", "0,2 s - I²t OFF", "0,3 s - I²t OFF", "0,4 s - I²t OFF",
               "0,1 s - I²t ON", "0,2 s - I²t ON", "0,3 s - I²t ON", "0,4 s - I²t ON",

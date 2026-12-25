@@ -1191,7 +1191,7 @@ const DATA = [
         tr: [0.5, 1, 2, 4, 8, 16],
         isd: SCHNEIDER_NSX_567_ISD,
         tsd: SCHNEIDER_NSX_567_TSD,
-        ii: { ...SCHNEIDER_NSX_567_II, 570: stepValues(1.5, 12, 0.5) },
+        ii: { ...SCHNEIDER_NSX_567_II, 570: ["Uafklaret: Schneider angiver både 11 og 12 × In som øvre Ii-grænse"] },
         residualCurrent: {
           kind: "integrated",
           device: "MicroLogic Vigi 7.3 E",
@@ -1203,7 +1203,7 @@ const DATA = [
             "Schneider Electric ComPacT NSX MicroLogic 5/6/7 User Guide DOCA0188EN-03, MicroLogic 7 earth-leakage settings: I\\u0394n pickup values by rating and time-delay values verified.",
         },
         sourceNote:
-          "Schneider Electric LVPED221001EN B-24: MicroLogic Vigi 7 E 570 A Ii is 1.5–12 x In in 0.5 x In steps. Ir fine adjustment minimum remains unverified.",
+          "Schneider Electric LVPED221001EN B-24 gives Ii up to 12 x In for 570 A, while product C6337E570 gives 11 x In. Applicability and Ir fine adjustment minimum remain unresolved.",
       },
       {
         name: "MicroLogic 6.3 E",
