@@ -33,11 +33,25 @@ const assert = require("assert");
           if (!(await page.locator("#poles option").filter({hasText:"3P"}).isDisabled())) {
             await page.selectOption("#poles", { label: "3P" });
             assert(await page.locator("#nsxNeutralPanel").isHidden());
+            assert(!(await page.locator("#output").innerText()).includes("Neutral, kildeforskel: Producentkilderne er uenige om 50 % neutral"));
           }
           await page.selectOption("#poles", { label: "4P" });
           assert(await page.locator("#nsxNeutralPanel").isVisible());
           assert.strictEqual(await page.locator("#nsxNeutralChoice").inputValue(), "");
           assert(await page.locator("#copy").isDisabled());
+          const uncertain = rating === 40 && ["MicroLogic 5.2 E", "MicroLogic 6.2 E"].includes(relay);
+          const half = page.locator('#nsxNeutralChoice option[value="half"]');
+          if (uncertain) {
+            assert(await half.isDisabled());
+            assert.strictEqual(await half.getAttribute("hidden"), null);
+            assert.match(await half.textContent(), /uafklaret/);
+            assert.match(await page.locator("#output").innerText(), /Neutral, kildeforskel: Producentkilderne er uenige om 50 % neutral/);
+            assert.match(await page.locator("#rows").innerText(), /50 % uafklaret/);
+            await page.evaluate(() => { nsxNeutralState.value="half"; render(); });
+            assert.strictEqual(await page.locator("#nsxNeutralChoice").inputValue(), "");
+          } else if (rating !== 40 || !relay.includes("Vigi 7.")) {
+            assert(!(await half.isDisabled()), `${frame}/${relay}/${rating}: half unexpectedly disabled`);
+          }
           for (const choice of ["off", "half", "full", "osn"]) {
             if (await page.locator(`#nsxNeutralChoice option[value="${choice}"]`).isDisabled()) continue;
             await page.selectOption("#nsxNeutralChoice", choice);
@@ -56,6 +70,15 @@ const assert = require("assert");
               assert(output.includes(`Ir,N = ${expected[0]}; Isd,N = ${expected[1]}`), output);
             }
             assert(await page.locator("#copy").isDisabled());
+            if (uncertain && choice === "full") {
+              const writes=await page.evaluate(async()=>{
+                let count=0;
+                Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{count++;}}});
+                await document.getElementById("copy").onclick();
+                return count;
+              });
+              assert.strictEqual(writes,0,"unresolved neutral cannot be copied");
+            }
           }
           combinations++;
         }

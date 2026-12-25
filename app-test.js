@@ -3326,6 +3326,10 @@ function nsxmFrameNamingUncertain(s, r, inA) {
   return s.brand === "Schneider Electric" && s.series === "ComPacT NSXm" &&
     ["TM-D", "MicroLogic 4.1"].includes(r.name) && inA <= 100;
 }
+function nsxAdvanced40NeutralUncertain(s, r, inA, poles) {
+  return s.series === "ComPacT NSX" && poles === "4P" && inA === 40 &&
+    ["MicroLogic 5.2 E", "MicroLogic 6.2 E"].includes(r.name);
+}
 function documentationMissingForCurrentSelection() {
   const r = R();
   const missing = [...(st.documentationIssues || [])];
@@ -3362,6 +3366,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("Neutralbeskyttelse for NSX TM-D 4P er ikke identificeret.");
   if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 4.2" && rating() === 40 && P() === "4P")
     missing.push("Vigi 4.2 40 A: producentkilderne er uenige om 50 % neutral; identificér og kontrollér den konkrete relæfront.");
+  if (nsxAdvanced40NeutralUncertain(S(), r, rating(), P()))
+    missing.push("MicroLogic 5.2/6.2 40 A: producentkilderne er uenige om 50 % neutral; kontrollér det konkrete relæ hos Schneider.");
   if (S().brand === "ABB" && S().series === "Tmax XT" && ["TMD", "TMA"].includes(r.name) && P() === "4P")
     missing.push("Neutralbeskyttelse for ABB TMD/TMA 4P er ikke identificeret.");
   if (S().brand === "ABB" && S().series === "Tmax XT" &&
@@ -3420,17 +3426,18 @@ function renderNsxNeutralControl(s, f, r, inA, poles) {
     nsxNeutralState.key = key;
     nsxNeutralState.value = "";
   }
+  const halfUncertain = eligible && nsxAdvanced40NeutralUncertain(s, r, inA, poles);
   const halfUnavailable = eligible && ((r.name === "MicroLogic Vigi 4.2" && inA === 40) || (isNsxm && inA < 100) || (isAdvanced && r.name.includes("Vigi 7.") && inA === 40));
   const halfOption = choice.querySelector('option[value="half"]');
-  halfOption.disabled = halfUnavailable;
+  halfOption.disabled = halfUnavailable || halfUncertain;
   halfOption.hidden = halfUnavailable;
   const osnOption = choice.querySelector('option[value="osn"]');
   osnOption.disabled = !isAdvanced;
   osnOption.hidden = !isAdvanced;
   choice.querySelector('option[value="off"]').textContent = isAdvanced ? "OFF" : "4P 3D - OFF";
-  halfOption.textContent = isAdvanced ? "50 % af faseindstillinger" : "3D + N/2 - 50 %";
+  halfOption.textContent = halfUncertain ? "50 % - uafklaret" : isAdvanced ? "50 % af faseindstillinger" : "3D + N/2 - 50 %";
   choice.querySelector('option[value="full"]').textContent = isAdvanced ? "100 % af faseindstillinger" : "4P 4D - 100 %";
-  if (halfUnavailable && nsxNeutralState.value === "half") nsxNeutralState.value = "";
+  if ((halfUnavailable || halfUncertain) && nsxNeutralState.value === "half") nsxNeutralState.value = "";
   panel.classList.toggle("hidden", !eligible);
   choice.value = nsxNeutralState.value;
   return eligible ? nsxNeutralState.value : null;
@@ -7435,13 +7442,18 @@ function render() {
         detail = `${label}: faseindstillinger skal først være gyldige`;
       }
     }
-    const neutralRange = $("nsxNeutralChoice").querySelector('option[value="half"]').disabled ? (r.irDialPreset ? "OFF / 100 % / OSN" : "OFF / 100 %") : (r.irDialPreset ? "OFF / 50 % / 100 % / OSN" : "OFF / 50 % / 100 %");
+    const neutralRange = nsxAdvanced40NeutralUncertain(s, r, inA, p) ? "OFF / 50 % uafklaret / 100 % / OSN" : $("nsxNeutralChoice").querySelector('option[value="half"]').disabled ? (r.irDialPreset ? "OFF / 100 % / OSN" : "OFF / 100 %") : (r.irDialPreset ? "OFF / 50 % / 100 % / OSN" : "OFF / 50 % / 100 %");
     rows.push(`<tr><td>Neutral</td><td>${neutralRange}</td><td>${detail}</td></tr>`);
     out.push(`Neutral: ${detail}`);
   }
   if (s.series === "ComPacT NSX" && r.name === "MicroLogic Vigi 4.2" && inA === 40 && p === "4P") {
     const detail = "Producentkilderne er uenige om 50 % neutral. Kontrollér den konkrete relæfront; dokumentation kan ikke kopieres.";
     rows.push(`<tr><td>Neutral, kildeforskel</td><td>Vigi 4.2 40 A</td><td>${detail}</td></tr>`);
+    out.push(`Neutral, kildeforskel: ${detail}`);
+  }
+  if (nsxAdvanced40NeutralUncertain(s, r, inA, p)) {
+    const detail = "Producentkilderne er uenige om 50 % neutral. Valget er uafklaret; kontrollér det konkrete relæ hos Schneider.";
+    rows.push(`<tr><td>Neutral, kildeforskel</td><td>5.2/6.2 40 A</td><td>${detail}</td></tr>`);
     out.push(`Neutral, kildeforskel: ${detail}`);
   }
   if (s.series === "MasterPact MTZ" && r.name === "MicroLogic X") {
