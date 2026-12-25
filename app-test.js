@@ -1831,7 +1831,7 @@ const DATA = [
           XT2: [3, 12, 36, 60],
           XT4: [3, 12, 36, 60],
           XT5: [3, 12, 36, 48],
-          "XT6|630": [NOT_DOCUMENTED],
+          "XT6|630": [3, 12, 36],
           "XT6|800": [3, 12, 36, 72],
           "XT6|1000": [3, 12, 36, 42],
           XT7: [3, 12, 24, 36, 48, 72, 108, 144],
@@ -1929,7 +1929,7 @@ const DATA = [
           XT2: [3, 12, 36, 60],
           XT4: [3, 12, 36, 60],
           XT5: [3, 12, 36, 48],
-          "XT6|630": [NOT_DOCUMENTED],
+          "XT6|630": [3, 12, 36],
           "XT6|800": [3, 12, 36, 72],
           "XT6|1000": [3, 12, 36, 42],
           XT7: [3, 12, 24, 36, 48, 72, 108, 144],
@@ -3334,6 +3334,10 @@ function nsxFineRangeUncertain(s, r, inA) {
   return s.series === "ComPacT NSX" && [40, 160].includes(inA) &&
     ["MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL"].includes(r.name);
 }
+function abbXt6630TimeUncertain(s, f, r, inA) {
+  return s.brand === "ABB" && s.series === "Tmax XT" && f.frame === "XT6" && inA === 630 &&
+    ["Ekip Dip LSI", "Ekip Dip LSIG"].includes(r.name);
+}
 function documentationMissingForCurrentSelection() {
   const r = R();
   const missing = [...(st.documentationIssues || [])];
@@ -3341,6 +3345,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("MicroLogic Ir-drejeknappens fysiske trin er modstridende i producentkilderne; identificér relæet.");
   if (nsxFineRangeUncertain(S(), r, rating()))
     missing.push("MicroLogic 40/160 A: Ir-finjusteringens gyldige trin og nedre grænse er ikke fuldt verificeret.");
+  if (abbXt6630TimeUncertain(S(), F(), r, rating()))
+    missing.push("XT6 630 A: bryderudførelse og t1 MAX er ikke identificeret; kontrollér det konkrete produkt.");
   if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 7.2 E-AL" && rating() === 40)
     missing.push("Vigi 7.2 E-AL 40 A: kontrollér den konkrete relævariant og alle indstillinger; 3P er ikke entydigt dokumenteret.");
   if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 7.3 E" && rating() === 570)
@@ -6878,6 +6884,11 @@ function render() {
     const detail = "Ir-finjusteringens gyldige trin og nedre grænse er ikke fuldt verificeret for 40/160 A. Kontrollér det konkrete relæ hos Schneider.";
     rows.push(`<tr><td>Ir-finjustering</td><td>Uafklaret</td><td>${detail}</td></tr>`);
     out.push(`Ir-finjustering kontrol: ${detail}`);
+  }
+  if (abbXt6630TimeUncertain(s, f, r, inA)) {
+    const detail = "3, 12 og 36 s er fælles trin. t1 MAX afhænger af den konkrete XT6-udførelse og er ikke identificeret.";
+    rows.push(`<tr><td>t1, begrænsning</td><td>XT6 630 A</td><td>${detail}</td></tr>`);
+    out.push(`t1, begrænsning: ${detail}`);
   }
   const ioFactors = settingValues(r.io, f, inA),
     hasIo = ioFactors && ioFactors.length,
