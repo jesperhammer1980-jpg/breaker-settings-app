@@ -35,6 +35,8 @@ const assert = require("assert");
               const warning = document.getElementById("documentationWarning").textContent;
               const hasDetail = output.includes("MicroLogic P har yderligere tr- og Isd-trin");
               if (hasDetail !== isPFamily) failures.push([F().frame, R().name, P(), method, "wrong variant notice"]);
+              const curveDetail = "Hvis IDMTL er valgt, er neutralens langtidsoverstrømsbeskyttelse frakoblet";
+              if (output.includes(curveDetail) !== isPFamily || document.getElementById("rows").innerText.includes(curveDetail) !== isPFamily) failures.push([F().frame, R().name, P(), method, "wrong IDMTL notice"]);
               if (isPFamily && (!document.getElementById("copy").disabled || !warning.includes("P-varianten har yderligere tr- og Isd-trin"))) failures.push([F().frame, R().name, P(), method, "copy guard"]);
               count++;
             }

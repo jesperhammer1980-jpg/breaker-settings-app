@@ -2395,6 +2395,7 @@ const DATA = [
         ratingsByFrame: SIEMENS_3VA_ETU850_RATINGS_BY_FRAME,
         ir: SIEMENS_3VA_ETU850_IR,
         tr: SIEMENS_3VA_ETU850_TR,
+        trReference: "6 × Ir",
         isd: SIEMENS_3VA_ETU850_ISD,
         isdBase: "In",
         tsd: SIEMENS_3VA_ETU850_TSD,
@@ -3343,6 +3344,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("3WL udløserversion, neutral/G og fulde produktgrænser er ikke afklaret.");
   if (S().brand === "Siemens" && S().series === "3VA")
     missing.push("3VA neutral, relæfunktioner og fysisk udløserversion er ikke fuldt identificeret.");
+  if (S().brand === "Siemens" && S().series === "3VA" && F().frame === "3VA25 1000" && r.name === "ETU850 LSI")
+    missing.push("3VA25 ETU850: producentkilderne er uenige om varianten; kontrollér produktnummer og eventuel G-beskyttelse.");
   if (S().series === "ComPacT NSXm" && P() === "4P")
     missing.push(r.name === "MicroLogic 4.1" ? "NSXm frame- og produktvariant er ikke entydigt identificeret i producentkilderne." : "Neutralbeskyttelse for NSXm 4P er ikke identificeret.");
   if (S().series === "ComPacT NSXm" && r.name === "MicroLogic 4.1" &&
@@ -3380,6 +3383,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("Ii-trin og OFF afhænger af den ikke identificerede MicroLogic-variant.");
   if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
     missing.push("MicroLogic-varianten er ikke identificeret; P-varianten har yderligere tr- og Isd-trin.");
+  if (S().series === "ComPacT NS" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
+    missing.push("P-variantens langtidsoverstrømskurve og øvrige beskyttelsesfunktioner er ikke identificeret.");
   if (["MicroLogic Vigi 4.2", "MicroLogic Vigi 4.3", "MicroLogic Vigi 7.2 E-AL", "MicroLogic Vigi 7.3 E"].includes(r.name) && !st.rcdEnabled)
     missing.push("Vælg den faktiske indstilling for den indbyggede fejlstrømsfunktion, inklusive eventuel OFF.");
   if (r.residualCurrent?.alarmOnly && st.rcdEnabled && st.rcdDevice !== 0)
@@ -7162,10 +7167,11 @@ function render() {
       out.push(lbl.time + ": " + status);
     } else {
       const tr = selectedTr ?? trValues[0];
+      const trRef = r.trReference ? ` ved ${r.trReference}` : "";
       rows.push(
-        `<tr><td>${lbl.time}</td><td>${range(trValues, tr, secondsFmt)}</td><td>${secondsFmt(tr)}</td></tr>`,
+        `<tr><td>${lbl.time}</td><td>${range(trValues, tr, secondsFmt)}</td><td>${secondsFmt(tr)}${trRef}</td></tr>`,
       );
-      out.push(lbl.time + ": " + secondsFmt(tr));
+      out.push(lbl.time + ": " + secondsFmt(tr) + trRef);
       if (s.series === "ComPacT NS" && tr === 0.5) {
         const basic = r.name === "MicroLogic 2.0" ? "Basic" : r.name === "MicroLogic 7.0" ? "P (standardkurve)" : "Basic/P (standardkurve)";
         const detail = `Indstilling 0,5 s: ved 6 × Ir angiver Schneider ${basic} 0,7 s (0 til -40 %) og A/E 0,5 s (0 til -20 %). Identificér relævariant og kontrollér karakteristikken.`;
@@ -7455,6 +7461,11 @@ function render() {
     const detail = "Neutral, relæfunktioner og fysisk udløserversion er ikke fuldt identificeret; kontrollér det konkrete produkt.";
     rows.push(`<tr><td>3VA kontrol</td><td>Ufuldstændig</td><td>${detail}</td></tr>`);
     out.push(`3VA kontrol: ${detail}`);
+    if (f.frame === "3VA25 1000" && r.name === "ETU850 LSI") {
+      const variantDetail = "Producentkilderne er uenige om ETU850 LSI på 3VA25. Kontrollér produktnummer og om en eventuel G-beskyttelse findes og er indstillet.";
+      rows.push(`<tr><td>3VA25 variant</td><td>Uafklaret</td><td>${variantDetail}</td></tr>`);
+      out.push(`3VA25 variant: ${variantDetail}`);
+    }
     if (["ETU360 LSIG", "ETU660 LSIG"].includes(r.name)) {
       rows.push('<tr><td>G</td><td>Jordfejl</td><td>G-beskyttelsen er ikke modelleret som indstilling.</td></tr>');
       out.push("G: Jordfejlsbeskyttelsen er ikke modelleret som indstilling.");
@@ -7511,6 +7522,9 @@ function render() {
     const detail = "Relævarianten er ikke identificeret. MicroLogic P har yderligere tr- og Isd-trin, som ikke vises.";
     rows.push(`<tr><td>Relævariant</td><td>Ikke identificeret</td><td>${detail}</td></tr>`);
     out.push(`Relævariant: ${detail}`);
+    const curveDetail = "MicroLogic P kan have alternative langtidskurver og yderligere beskyttelser. Hvis IDMTL er valgt, er neutralens langtidsoverstrømsbeskyttelse frakoblet. Kontrollér den konkrete variant og kurve.";
+    rows.push(`<tr><td>Langtidskurve</td><td>Variantafhængig</td><td>${curveDetail}</td></tr>`);
+    out.push(`Langtidskurve: ${curveDetail}`);
   }
   if (s.series === "ComPacT NSX" && /^MicroLogic 6\./.test(r.name)) {
     rows.push('<tr><td>G</td><td>Jordfejl</td><td>Ig/tg er ikke modelleret.</td></tr>');
