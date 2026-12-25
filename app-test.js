@@ -7383,7 +7383,12 @@ function render() {
     }
   } else if (r.imByRating && !instantWritten) {
     const raw = ratingSetting(r.imByRating, f, inA) || V;
-    const txt = settingText(raw, inA);
+    const conflictingNsxmIi = s.series === "ComPacT NSXm" && r.name === "TM-D" && [25, 32, 40].includes(inA);
+    const txt = conflictingNsxmIi
+      ? "Uafklaret: 500 A (manual 2016) / 600 A (nyere manual); kontrollér den konkrete bryder hos Schneider"
+      : settingText(raw, inA);
+    if (conflictingNsxmIi)
+      st.documentationIssues.push("Ii: Schneider angiver forskellige værdier i ældre og nyere manualer; den konkrete bryder skal identificeres.");
     if (raw === V || raw === NOT_DOCUMENTED || /\d\s*[-–]\s*\d/.test(String(raw)))
       st.documentationIssues.push(`Uafklaret ${lbl.magnetic}-indstilling.`);
     if (txt) {
