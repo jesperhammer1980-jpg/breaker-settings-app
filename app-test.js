@@ -1138,7 +1138,7 @@ const DATA = [
         isd: [1.5, 2, 3, 4, 5, 6, 7, 8, 10],
         iiByRating: { 250: "3000A", 400: "4800A", 630: "6900A" },
         sourceNote:
-          "Schneider Electric DOCA0187EN-04 and MicroLogic 2 dial tables: Io, Ir, fixed tr, Isd and Ii. Product references C4032D250/C4032D400 apply to NSX400 and NSX630; C6332D630 applies to NSX630.",
+          "Schneider Electric DOCA0187EN-04 and MicroLogic 2 dial tables: Io, Ir, fixed tr and Isd. At 630 A, product data Ii 6900 A conflicts with the manual's 6930 A. Product references C4032D250/C4032D400 apply to NSX400 and NSX630; C6332D630 applies to NSX630.",
       },
       {
         name: "MicroLogic Vigi 4.3",
@@ -7287,7 +7287,12 @@ function render() {
   }
   if (r.iiByRating) {
     const raw = ratingSetting(r.iiByRating, f, inA);
-    const txt = settingText(raw, inA);
+    const conflictingNsxIi = s.series === "ComPacT NSX" && r.name === "MicroLogic 2.3" && inA === 630;
+    const txt = conflictingNsxIi
+      ? "Uafklaret: 6900 A (produktdata) / 6930 A (manual)"
+      : settingText(raw, inA);
+    if (conflictingNsxIi)
+      st.documentationIssues.push("Ii 630 A: producentens produktdata angiver 6900 A, men manualen angiver 6930 A. Kontrollér den konkrete udløser hos Schneider.");
     if (!raw || raw === V || raw === NOT_DOCUMENTED || /\d\s*[-–]\s*\d/.test(String(raw)))
       st.documentationIssues.push(`Uafklaret ${lbl.instant}-indstilling.`);
     if (txt) {
