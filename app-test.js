@@ -3370,6 +3370,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("Bekræft den faktisk monterede rating-plug.");
   if (S().series === "ComPacT NS" && P() === "4P")
     missing.push("Neutralbeskyttelse for NS 4P er ikke identificeret.");
+  if (S().series === "ComPacT NS" && P() === "3P" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name))
+    missing.push("NS 3P: P-varianten kan have ekstern neutralføler; relævariant, føler og neutralindstillinger er ikke identificeret.");
   if (S().series === "ComPacT NS" && r.name === "MicroLogic 6.0")
     missing.push("Ig/tg jordfejlsbeskyttelse er ikke modelleret.");
   if (S().series === "ComPacT NS" && r.name === "MicroLogic 7.0")
@@ -7491,6 +7493,11 @@ function render() {
   if (s.series === "ComPacT NS" && p === "4P") {
     rows.push('<tr><td>Neutral</td><td>4P</td><td>Ikke identificeret: kontrollér den konkrete neutralindstilling.</td></tr>');
     out.push("Neutral: Ikke identificeret; kontrollér den konkrete neutralindstilling.");
+  }
+  if (s.series === "ComPacT NS" && p === "3P" && ["MicroLogic 5.0", "MicroLogic 6.0", "MicroLogic 7.0"].includes(r.name)) {
+    const detail = "Ikke identificeret: MicroLogic P kan beskytte neutral via ekstern føler; A/E har ikke neutralbeskyttelse på 3P. Kontrollér den konkrete variant og føler.";
+    rows.push(`<tr><td>Neutral</td><td>3P, variantafhængig</td><td>${detail}</td></tr>`);
+    out.push(`Neutral: ${detail}`);
   }
   if (s.series === "ComPacT NS" && r.name === "MicroLogic 6.0") {
     rows.push('<tr><td>G</td><td>Jordfejl</td><td>Ig/tg er ikke modelleret.</td></tr>');
