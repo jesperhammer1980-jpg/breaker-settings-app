@@ -3321,6 +3321,10 @@ function resetDipSelections() {
   st.gChoice = "";
   st.tgChoice = "";
 }
+function nsxmFrameNamingUncertain(s, r, inA) {
+  return s.brand === "Schneider Electric" && s.series === "ComPacT NSXm" &&
+    ["TM-D", "MicroLogic 4.1"].includes(r.name) && inA <= 100;
+}
 function documentationMissingForCurrentSelection() {
   const r = R();
   const missing = [...(st.documentationIssues || [])];
@@ -3348,6 +3352,8 @@ function documentationMissingForCurrentSelection() {
     missing.push("3VA25 ETU850: producentkilderne er uenige om varianten; kontrollér produktnummer og eventuel G-beskyttelse.");
   if (S().series === "ComPacT NSXm" && P() === "4P")
     missing.push(r.name === "MicroLogic 4.1" ? "NSXm frame- og produktvariant er ikke entydigt identificeret i producentkilderne." : "Neutralbeskyttelse for NSXm 4P er ikke identificeret.");
+  if (nsxmFrameNamingUncertain(S(), r, rating()))
+    missing.push("NSXm framebetegnelsen er forskellig i producentkilderne; identificér det konkrete produkt og kontrollér dokumentationen.");
   if (S().series === "ComPacT NSXm" && r.name === "MicroLogic 4.1" &&
       (!st.rcdEnabled || st.rcdDevice !== 0 || st.rcdType === 0))
     missing.push("Vælg den fysiske fejlstrømstype A eller AC og dens indstillinger.");
@@ -7481,6 +7487,11 @@ function render() {
       rows.push(`<tr><td>Neutral</td><td>4P-variant ikke identificeret</td><td>${detail}</td></tr>`);
       out.push(`Neutral: ${detail}`);
     }
+  }
+  if (nsxmFrameNamingUncertain(s, r, inA)) {
+    const detail = "Producentkilderne bruger forskellige NSXm63/100/160-betegnelser. Det er ikke i sig selv bevis for forskellig hardware. Kontrollér det konkrete produktnummer og producentens dokumentation.";
+    rows.push(`<tr><td>NSXm produkt</td><td>Betegnelse uafklaret</td><td>${detail}</td></tr>`);
+    out.push(`NSXm produkt: ${detail}`);
   }
   if (s.series === "ComPacT NSX" && r.irDialPreset && p === "3P") {
     const detail = r.name.includes("Vigi 7.")
