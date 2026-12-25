@@ -3330,11 +3330,17 @@ function nsxAdvanced40NeutralUncertain(s, r, inA, poles) {
   return s.series === "ComPacT NSX" && poles === "4P" && inA === 40 &&
     ["MicroLogic 5.2 E", "MicroLogic 6.2 E"].includes(r.name);
 }
+function nsxFineRangeUncertain(s, r, inA) {
+  return s.series === "ComPacT NSX" && [40, 160].includes(inA) &&
+    ["MicroLogic 5.2 E", "MicroLogic 6.2 E", "MicroLogic Vigi 7.2 E-AL"].includes(r.name);
+}
 function documentationMissingForCurrentSelection() {
   const r = R();
   const missing = [...(st.documentationIssues || [])];
   if (nsxDialUncertain(S(), r, rating()))
     missing.push("MicroLogic Ir-drejeknappens fysiske trin er modstridende i producentkilderne; identificér relæet.");
+  if (nsxFineRangeUncertain(S(), r, rating()))
+    missing.push("MicroLogic 40/160 A: Ir-finjusteringens gyldige trin og nedre grænse er ikke fuldt verificeret.");
   if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 7.2 E-AL" && rating() === 40)
     missing.push("Vigi 7.2 E-AL 40 A: kontrollér den konkrete relævariant og alle indstillinger; 3P er ikke entydigt dokumenteret.");
   if (S().series === "ComPacT NSX" && r.name === "MicroLogic Vigi 7.3 E" && rating() === 570)
@@ -6868,6 +6874,11 @@ function render() {
     rows.push(`<tr><td>Ir-drejeknap</td><td>Kun fælles trin</td><td>${detail}</td></tr>`);
     out.push(`Ir-drejeknap kontrol: ${detail}`);
   }
+  if (nsxFineRangeUncertain(s, r, inA)) {
+    const detail = "Ir-finjusteringens gyldige trin og nedre grænse er ikke fuldt verificeret for 40/160 A. Kontrollér det konkrete relæ hos Schneider.";
+    rows.push(`<tr><td>Ir-finjustering</td><td>Uafklaret</td><td>${detail}</td></tr>`);
+    out.push(`Ir-finjustering kontrol: ${detail}`);
+  }
   const ioFactors = settingValues(r.io, f, inA),
     hasIo = ioFactors && ioFactors.length,
     bases = hasIo
@@ -6964,6 +6975,9 @@ function render() {
       irFactors = chosen.ir;
       ir = best(bases, irFactors, desired);
     }
+  }
+  if (nsxFineRangeUncertain(s, r, inA) && desired > 0 && ir && ir.error) {
+    ir = { verify:true, status:"Uafklaret: Ir-finjusteringens nedre grænse og trin er ikke fuldt verificeret for dette relæ." };
   }
   if (tmLSteps) {
     const tableChoice = namedStepSelectionByLimit(tmLSteps, desired);
@@ -7110,7 +7124,7 @@ function render() {
     rows.push(`<tr><td>${dialLabel}</td><td>${range(bases, ir.base, fmtA)}</td><td>${fmtA(ir.base)}</td></tr>`);
     out.push(`${dialLabel}: ${fmtA(ir.base)}`);
   } else if (hasIo && ir.verify) {
-    out.push("Io: " + (ir.status || V));
+    out.push((r.irDialPreset ? "Ir-drejeknap: " : "Io: ") + (ir.status || V));
   }
   const ref = hasIo ? "Io" : "In";
   if (ir.verify) {
