@@ -7114,7 +7114,7 @@ function render() {
     rows.push(`<tr><td>${lbl.overload}</td><td>${available}</td><td>${status}</td></tr>`);
     out.push(lbl.overload + ": " + status);
   } else if (ir.error) {
-    const msg = `Ønsket indstillingsstrøm ${fmtA(desired)} er lavere end lavest mulige ${lbl.overload} ${fmtA(ir.minValue)} for valgt relæstørrelse.`;
+    const msg = `Ønsket indstillingsstrøm ${fmt(desired)}A er lavere end lavest mulige ${lbl.overload} ${fmtA(ir.minValue)} for valgt relæstørrelse.`;
     $("requestWarning").classList.remove("hidden");
     $("requestWarning").textContent = msg;
     rows.push(
@@ -7127,7 +7127,7 @@ function render() {
       : Math.min(...bases) * Math.min(...irFactors);
     const msg =
       desired < min
-        ? `Ønsket indstillingsstrøm ${fmtA(desired)} er lavere end lavest mulige ${lbl.overload} ${fmtA(min)} for valgt relæstørrelse.`
+        ? `Ønsket indstillingsstrøm ${fmt(desired)}A er lavere end lavest mulige ${lbl.overload} ${fmtA(min)} for valgt relæstørrelse.`
         : "";
     $("requestWarning").classList.toggle("hidden", !msg);
     $("requestWarning").textContent = msg;
