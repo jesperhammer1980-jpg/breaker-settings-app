@@ -22,8 +22,8 @@ const assert = require("assert");
         label("frame",frame);
         for(const relay of ["Ekip Dip LS/I","Ekip Dip LSI","Ekip Dip LIG","Ekip Dip LSIG"]) {
           label("relay",relay);
-          const ratings=[...document.querySelectorAll("#rating option")].map(o=>o.value);
-          const sample=[...new Set([ratings[0],ratings.find(v=>Number(v)===100),ratings.at(-1)].filter(v=>v!==undefined))];
+          const ratingOptions=[...document.querySelectorAll("#rating option")];
+          const sample=[...new Set([ratingOptions[0]?.value,ratingOptions.find(o=>o.textContent.trim()==="100A")?.value,ratingOptions.at(-1)?.value].filter(v=>v!==undefined))];
           for(const rating of sample) for(const pole of ["3P","4P"]) for(const method of ["Calculated settings","Minimum settings"]) {
             change("rating",rating);label("poles",pole);label("method",method);
             const box=document.getElementById("dipSwitchGuide");

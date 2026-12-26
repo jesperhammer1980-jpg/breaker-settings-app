@@ -1,7 +1,7 @@
 "use strict";
 const {chromium}=require("playwright-core");
 const assert=require("assert");
-const candidate="file:///C:/Users/jespe/AppData/Local/Temp/breaker-p0-live-candidate/index.html";
+const candidate=process.argv[2]||"file:///C:/Users/jespe/AppData/Local/Temp/breaker-p0-live-candidate/index.html";
 const live="https://breaker-settings-app.vercel.app/";
 (async()=>{
   const browser=await chromium.launch({executablePath:"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",headless:true});
