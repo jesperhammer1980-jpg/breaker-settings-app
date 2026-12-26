@@ -19,3 +19,9 @@
 - Kontroller ved offentliggoerelse, at statistik-API'et fortsat fungerer med sin permanente lagring, uden at forurene produktionsdata med testdata.
 - LIVE-filer, LIVE-funktioner og LIVE-deployment maa ikke aendres uden udtrykkelig godkendelse. Hvis den faste TEST-adresse ikke kan opdateres uden at paavirke LIVE-deploymenten, stop og forklar blokeringen frem for at omgaa den.
 - Registrer status og begraensninger i udviklingsloggen; paastaa ikke offentlig verifikation, hvis den ikke er gennemfoert.
+
+## Fysisk indstillingsgrafik
+
+- Offentliggoer aldrig grafik med fysiske kontakt-, omskifter- eller drejeknapstillinger uden dokumenteret producentverifikation for den konkrete relaevariant, revision og de viste stillinger.
+- Dokumenter kontaktplacering, raekkefoelge, maerkning, mekanisk retning og relevante OFF- og tidspositioner mod producentens originale diagram. Additive vaerdier eller en anden variant er ikke selvstaendigt bevis for mekaniske stillinger.
+- Hvis en noedvendig detalje ikke er verificeret, skjul den fysiske grafik og henvis til producentens relevante vejledning. Beregningsresultater maa ikke fremstilles som fysiske kontaktstillinger.
