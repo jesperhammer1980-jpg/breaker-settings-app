@@ -3330,7 +3330,12 @@ function abbDipText(value, inA, label, base = "In") {
 }
 function renderDipSwitchGuide({ s, f, r, inA, ir, selectedTr, siMode, i2Dip, i3Dip, selectedTsd, earthFault }) {
   const el = document.getElementById("dipSwitchGuide");
-  if (!el) return;
+  if (el) {
+    el.replaceChildren();
+    el.classList.add("hidden");
+  }
+  // Physical switch positions are disabled pending variant-specific verification.
+  return;
   const isAbbDip = s.brand === "ABB" && r && r.physicalDipThresholds;
   el.classList.toggle("hidden", !isAbbDip);
   if (!isAbbDip) {
@@ -6651,7 +6656,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.46.1",
+      version: "v6.46.2",
       anonymousId: anonymousId(),
       selection: selection(),
     });
@@ -7203,19 +7208,6 @@ function render() {
     )
     .join("");
   $("output").textContent = out.join("\n");
-  renderDipSwitchGuide({
-    s,
-    f,
-    r,
-    inA,
-    ir,
-    selectedTr,
-    siMode,
-    i2Dip,
-    i3Dip,
-    selectedTsd,
-    earthFault,
-  });
   renderBackup415V(s, f, c, inA);
   renderDocumentationStatus();
   usageStats.trackCalculation();

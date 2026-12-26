@@ -6756,7 +6756,7 @@ const usageStats = (() => {
   function post(type) {
     const payload = JSON.stringify({
       type,
-      version: "v6.46.1-test",
+      version: "v6.46.2-test",
       anonymousId: anonymousId(),
       selection: selection(),
     });
