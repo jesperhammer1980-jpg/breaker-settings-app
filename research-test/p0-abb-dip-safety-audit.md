@@ -1,6 +1,6 @@
 # P0: ABB fysisk DIP-grafik
 
-Status: TEST-rettelsen er offentliggjort og testet paa den faste TEST-adresse. LIVE-patch er kun en kandidat og maa ikke anvendes eller udgives foer brugerens udtrykkelige godkendelse. Ingen paastand om, at en elektrisk installation er sikker eller korrekt indstillet.
+Status: TEST-rettelsen er offentliggjort og testet paa den faste TEST-adresse. LIVE-sikkerhedsrettelsen er godkendt, udgivet som v6.46.2 og verificeret offentligt. Ingen paastand om, at en elektrisk installation er sikker eller korrekt indstillet.
 
 ## Historik og aktuel adfaerd
 
@@ -37,6 +37,7 @@ Schneider og Siemens: ingen fysisk DIP-positionsgenerator fundet i LIVE/TEST-kod
 ## Rettelser og test
 
 - Offentlig TEST erstatter grafikken med en tekstadvarsel og link til ABB-instruktion for XT2/XT4 LSI/LSIG eller ABBs IEC-katalog for oevrige Tmax XT Ekip Dip. De tidligere illustrationskontroller skjules. Beregningsmotoren og Kopiér-logikken aendres ikke.
-- LIVE-kandidat: [p0-live-dip-disabled.patch](p0-live-dip-disabled.patch) stopper generatoren selv ved en senere indsat DOM-beholder og fjerner kaldet fra `render`. Patchen er kun anvendt i en isoleret temporaer kopi, ikke paa LIVE. Yderligere oprydning af den ikke-koerte generator kan ske ved senere godkendt release. Cache-busting og officiel version skal vurderes ved en eventuelt godkendt LIVE-udgivelse, ikke nu.
+- Godkendt LIVE-rettelse: [p0-live-dip-disabled.patch](p0-live-dip-disabled.patch) stopper generatoren selv ved en senere indsat DOM-beholder og fjerner kaldet fra `render`. Den blev udgivet som LIVE v6.46.2 i commit `3b2381992a76997592d5e69ce7173526f370e370`; forrige commit `e857292a5100f4de4d27067ba0e6b0494c6e1b50` bevarer rollback-punktet. TEST-versionsmaerkning blev opdateret uden at promovere TEST-beregninger.
 - Publiceret LIVE: 905 render-/valgtilstande uden fysisk kontaktgrafik. Isoleret LIVE-kandidat: 905 tilstande, 80 ABB og 27 Schneider/Siemens resultat-/dokumentationssammenligninger samt test med kunstigt indsat DOM-beholder: bestaet.
 - Offentlig TEST: original XT2-eksempel havde 20 kontakter foer rettelsen og nul efter; 905 grafik-/valgtilstande paa den opdaterede offentlige TEST og 844 lokale beregnings-/dokumentationssammenligninger bestod. ABB Dip fire varianter/fem frames, XT6 t1, ABB TMD/TMA, NSX 5/6/7, Siemens 3VA, 46 relaegrupper samt `node --check app-test.js` bestod. `node --check` bestod ogsaa for LIVE-kandidaten i den temporaere kopi. LIVE-forside og `app.js` havde uændrede indholdshashes efter TEST-deployment; statistik-API svarede med `vercel-kv/upstash-redis`.
+- Efter godkendt LIVE-udgivelse: offentlig LIVE v6.46.2, `app.js?v=6.46.2`, historik, gyldig og ugyldig Kopiér, dokumentation, kunstigt indsat DOM-beholder og 905 grafiktilstande bestod. Offentlig TEST v6.46.2 bestod 905 grafiktilstande og XT2-eksemplet. `/admin-stats` og `/api/stats` svarede, sidstnaevnte med `vercel-kv/upstash-redis`. P0 vedroerende grafikken er lukket; oevrige producentdata er ikke dermed fuldt verificeret.

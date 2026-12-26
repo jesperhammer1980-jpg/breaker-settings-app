@@ -1,5 +1,10 @@
 # Udviklingslog: TEST
 
+## 2026-12-26
+
+- LIVE v6.46.2 ABB DIP-sikkerhedsrettelse blev godkendt og udgivet isoleret i commit `3b2381992a76997592d5e69ce7173526f370e370`. Offentlig LIVE bestod version/cache/historik, gyldig og ugyldig Kopiér, dokumentation, ekstra DOM-beholder og 905 grafiktilstande; TEST blev ommaerket til v6.46.2 uden at promovere sine beregningsaendringer og bestod tilsvarende grafiktest. Statistik-API bruger fortsat Upstash. Forrige commit `e857292a5100f4de4d27067ba0e6b0494c6e1b50` bevarer rollback-mulighed. P0-grafikopgaven er lukket.
+- Producentverifikation genoptaget: Schneiders Southern Africa 2024-katalog s.B53 (PDF s.56) oplister Vigi 7.2 E-AL 3P ved 40, 100 og 160 A med numrene C1037A040/C1037A100/C1637A160, mens producentens 2017-katalog s.F34 har streger i 3P-kolonnen. Et manglende katalogopslag beviser ikke, at en variant ikke findes. Generation, markedsafgraensning og 3P 250 A er endnu ikke afklaret; 40 A-forbeholdet og Kopiér-spaerringen bevares. Offentlig TEST-kontrol af 40 A 4P, neutral, alarm og retur til 100 A 3P bestod. Vigi 7.2 AL ratings/poles forbliver D; samlet matrix 218/598. https://rmsonline.co.za/wp-content/uploads/2024/05/2024-schneider-low-voltage-catalogue-compressed.pdf#page=56 ; https://ckm-content.se.com/ckmContent/sfc/servlet.shepherd/document/download/069Kj00000VroMTIAZ#page=2
+
 ## 2026-12-25
 
 - P0 ABB DIP-grafik: Offentlig LIVE v6.46.1 har siden `02763d2` ikke en grafikbeholder, men den gamle ON/OFF-generator fra `0a15988` ligger stadig i `app.js`. Tidligere offentlig TEST viste XT2 Ekip Dip LSI 4P 100 A-eksemplets 20 grafiske kontakter, selvom den konkrete IEC-front og alle stillinger ikke var fuldt verificeret. Den offentlige TEST er rettet til tekst og ABB-kildehenvisning; ingen beregnings- eller Kopiér-logik aendret. Saerskilt LIVE-patch er kun afproevet i en isoleret kopi og maa ikke udgives foer godkendelse. [Sikkerhedsrapport](research-test/p0-abb-dip-safety-audit.md), [ABB 1SDH000721R0510 fig.3-8](https://library.e.abb.com/public/10de90d3f23f480e9047a6f477d88ed0/1SDH000721R0510.pdf).
